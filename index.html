@@ -2914,12 +2914,20 @@ if(/[?&]h(=|&|$)/.test(location.search)){
         panel.classList.toggle('kive-chzzk-grid',/치지직|chzzk/i.test(categoryText));
       }
       if(!panel){panel=document.createElement('div');panel.className='kive-portfolio-panel '+(/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||''))?'kive-poster-grid':'kive-wide-grid');panel.id=panelId;panel.style.cssText='display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:100%;box-sizing:border-box;align-items:start;';panelHost.appendChild(panel);}
+      var panelCategoryText=String(c.label||'')+' '+String(c.id||'');
+      if(/유튜브|youtube|채널.?아트|channel.?art/i.test(panelCategoryText)){
+        panel.classList.add('kive-youtube-grid');
+        panel.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+      }
       panel.innerHTML='';panel.style.display='none';panels[id]=panel;
       if(tabs){
         var tab=document.createElement('button');tab.type='button';tab.className='kive-portfolio-tab';
         tab.style.cssText='padding:9px 16px;border:1px solid #E8DDE1;border-radius:999px;background:#fff;color:#685A60;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;';
         tab.textContent=c.label||id;tab.setAttribute('data-category-id',id);
-        tab.onclick=function(){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){var on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});root.querySelectorAll('.kive-portfolio-panel').forEach(function(p){p.style.display='none';});panel.style.display='grid';};
+        tab.onclick=function(){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){var on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});root.querySelectorAll('.kive-portfolio-panel').forEach(function(p){p.style.display='none';});
+          if(/유튜브|youtube|채널.?아트|channel.?art/i.test(String(c.label||'')+' '+String(c.id||'')))panel.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+          panel.style.display='grid';
+        };
         tabs.appendChild(tab);
       }
     });
@@ -2938,9 +2946,16 @@ if(/[?&]h(=|&|$)/.test(location.search)){
         return b.index-a.index;
       });
     }
+    var imageLoadCounts={};
     portfolioItems.forEach(function(entry){var item=entry.item;
       var panel=panels[item.category]; if(!panel||!item.path)return;
-      var img=document.createElement('img');img.className='kive-portfolio-img';img.alt=item.title||'';img.loading=(active&&panels[active.id]===panel)?'eager':'lazy';img.decoding='async';img.draggable=false;img.src=item.path;img.style.cssText=imageStyle;
+      var isActive=!!(active&&panels[active.id]===panel);
+      var imageIndex=imageLoadCounts[item.category]||0;imageLoadCounts[item.category]=imageIndex+1;
+      var img=document.createElement('img');img.className='kive-portfolio-img';img.alt=item.title||'';
+      /* 처음 보이는 카테고리도 첫 두 장만 우선 로드하고 나머지는 브라우저 지연 로딩 */
+      img.loading=(isActive&&imageIndex<2)?'eager':'lazy';img.decoding='async';
+      if(isActive&&imageIndex===0)img.fetchPriority='high';
+      img.draggable=false;img.src=item.path;img.style.cssText=imageStyle;
       var cat=categories.filter(function(c){return String(c.id)===String(item.category)})[0];
       setPortfolioRatio(img,portfolioRatio(cat));
       img.addEventListener('error',function(){img.remove();});
@@ -4112,7 +4127,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&viewer.classList.contains('open'))closeViewer();});
   document.addEventListener('click',function(e){
     var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img.kive-portfolio-img');
-    if(img&&!document.body.classList.contains('editing')){e.preventDefault();openViewer(img);}
+    if(img&&!document.body.classList.contains('editing')&&!window.matchMedia('(max-width: 768px)').matches){e.preventDefault();openViewer(img);}
   });
   /* 저장 메뉴/이미지 드래그/길게 누르기에서 흔히 쓰이는 기본 동작을 차단 */
   document.addEventListener('contextmenu',function(e){
@@ -4295,6 +4310,91 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   #stage .kive-portfolio-tab[aria-selected="true"]{
     animation:none!important;
   }
+}
+</style>
+
+
+<style id="kive-last-pass-20261206">
+/* 달력: 날짜 숫자의 기준선을 모든 칸에서 동일하게 맞추고 상태는 바로 아래 */
+#stage .kive-calendar-grid .kive-day:not(.kive-empty){
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:1px!important;
+  padding:11px 3px 5px!important;box-sizing:border-box!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-day-num{
+  display:block!important;position:static!important;transform:none!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  line-height:1.15!important;text-align:center!important;
+}
+#stage .kive-day .kive-schedule-status-label{
+  display:block!important;position:static!important;transform:none!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
+}
+
+/* 유튜브 채널 아트: 동적 생성/기존 패널 모두 PC·모바일 한 열로 고정 */
+#stage .kive-portfolio-panel.kive-youtube-grid,
+#stage .kive-portfolio-panel.kive-youtube-grid.kive-wide-grid,
+#stage .kive-portfolio-panel[id*="youtube" i],
+#stage .kive-portfolio-panel[id*="channel" i]{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+#stage .kive-portfolio-panel.kive-youtube-grid img,
+#stage .kive-portfolio-panel[id*="youtube" i] img,
+#stage .kive-portfolio-panel[id*="channel" i] img{
+  grid-column:1 / -1!important;width:100%!important;max-width:100%!important;
+  aspect-ratio:2560/423!important;object-fit:cover!important;
+}
+
+/* 모바일은 확대 모달 없이 포트폴리오 이미지를 현재 페이지 안에서 바로 확인 */
+@media(max-width:768px){
+  #stage .kive-portfolio-panel img.kive-portfolio-img{cursor:default!important}
+  #kive-image-viewer{display:none!important}
+}
+
+/* 모바일 달력: 한 주 행 높이를 동일하게 고정해 첫째·둘째 줄 간격이 벌어지지 않도록 */
+@media(max-width:768px){
+  #stage .kive-calendar-grid{
+    grid-auto-rows:clamp(40px,11.5vw,48px)!important;
+    row-gap:5px!important;align-items:stretch!important;
+  }
+  #stage .kive-calendar-grid .kive-day,
+  #stage .kive-calendar-grid .kive-day.kive-empty{
+    height:100%!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:auto!important;box-sizing:border-box!important;
+  }
+  #stage .kive-calendar-grid .kive-day:not(.kive-empty){
+    padding:5px 2px 3px!important;gap:1px!important;
+  }
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    font-size:11px!important;line-height:1.1!important;position:relative!important;top:-1px!important;
+  }
+  #stage .kive-day .kive-schedule-status-label{
+    margin:0!important;font-size:8px!important;line-height:1.05!important;
+  }
+  /* 모바일의 일반 텍스트는 기존보다 1px 위로 */
+  #stage .kive-page :is(
+    .kive-logo-title,.kive-section-title,.kive-calendar-slide>div:first-child>div:first-child,
+    .kive-calendar-head .kive-week,.kive-process-name,.kive-notice summary,
+    .kive-notice-content p,.kive-price-group-title,.kive-price-label,
+    .kive-price-number,.kive-result-label,.kive-result-price,#kivePurposeText,
+    .kive-portfolio-tab,.kive-label,.kive-form-purpose label span,
+    .kive-purpose label span,.kive-add-color,.kive-copy-button
+  ){position:relative!important;top:-1px!important}
+}
+
+/* 포트폴리오 로딩 최적화: 무거운 blur 제거, 첫 이미지 이후는 지연 로딩 */
+#stage .kive-portfolio-panel[style*="display: grid"] img{
+  animation:kivePortfolioFastReveal .28s ease-out both!important;
+  filter:none!important;
+}
+#stage .kive-portfolio-panel[style*="display: grid"] img:nth-child(n+4){animation:none!important;}
+@keyframes kivePortfolioFastReveal{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage .kive-portfolio-panel[style*="display: grid"] img{animation:none!important}
 }
 </style>
 
