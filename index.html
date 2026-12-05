@@ -2573,26 +2573,56 @@ function swatches(){document.querySelectorAll('#calPanel button').forEach(functi
 $('bCal').addEventListener('click',function(){var P=$('calPanel');if(P.style.display==='block'){P.style.display='none';setBrush(null);return}swatches();$('insp').style.display='none';$('palPanel').style.display='none';P.style.display='block';toast('상태를 고르고 날짜를 눌러 보세요')});
 
 /* ---------- 포트폴리오 사진 업로드 (규격 자동 맞춤) ---------- */
-var SZ={'kive-poster':[1500,2100],'kive-schedule':[1920,1080],'kive-ppt':[1920,1080],'kive-replay':[1920,1080],'kive-banner':[1920,540]};
+var SZ={
+  poster:[1500,2100],rtposter:[1500,2100],live2d:[1500,2100],
+  schedule:[1920,1080],ppt:[1920,1080],replay:[1920,1080],
+  youtube:[2560,1440],chzzk:[1920,540]
+};
+function activeCategoryName(P){
+  var tab=q('.kive-portfolio-tab.active')||q('.kive-portfolio-tab[aria-selected="true"]');
+  return ((tab&&tab.textContent)||P&&P.id||'').toLowerCase().replace(/\s+/g,'');
+}
+function sizeForPanel(P){
+  if(!P)return null;
+  var id=(P.id||'').toLowerCase(),name=activeCategoryName(P);
+  if(/youtube|유튜브|채널아트|channelart/.test(id+' '+name))return SZ.youtube;
+  if(/chzzk|치지직|banner/.test(id+' '+name))return SZ.chzzk;
+  if(/live.?2d|라이브.?2d|쇼케이스/.test(id+' '+name))return SZ.live2d;
+  if(/rt.?poster|rt포스터/.test(id+' '+name))return SZ.rtposter;
+  if(/poster|포스터/.test(id+' '+name))return SZ.poster;
+  if(/schedule|스케줄표|ppt|replay|다시보기|썸네일/.test(id+' '+name))return SZ.schedule;
+  return null;
+}
 function fit(file,W,H){return new Promise(function(res,rej){
   var fr=new FileReader();fr.onerror=rej;
-  fr.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){
-    var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
-    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL('image/jpeg',.9))};im.src=fr.result};
-  fr.readAsDataURL(file)})}
+  fr.onload=function(){
+    if(!W||!H){res(fr.result);return;}
+    var im=new Image();im.onerror=rej;im.onload=function(){
+      var c=document.createElement('canvas');c.width=W;c.height=H;
+      var x=c.getContext('2d'),r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
+      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+      res(c.toDataURL('image/jpeg',.92));
+    };im.src=fr.result;
+  };fr.readAsDataURL(file);
+});}
 function activePanel(){return qa('.kive-portfolio-panel').filter(function(p){return p.style.display!=='none'})[0]}
 $('bUp').addEventListener('click',function(){$('file').click()});
 $('file').addEventListener('change',async function(e){
-  var P=activePanel(),sz=P&&SZ[P.id],fs=Array.prototype.slice.call(e.target.files);e.target.value='';
-  if(!sz||!fs.length)return;
-  toast(sz[0]+'×'+sz[1]+' 규격으로 변환 중…');var n=0;
-  var ref=q('.kive-portfolio-img',P),base=ref?ref.getAttribute('style'):'display:block; width:100%; max-width:100%; margin:0; padding:0; border-radius:15px; background:#F1EAED; height:auto; object-fit:contain;';
+  var P=activePanel(),sz=sizeForPanel(P),fs=Array.prototype.slice.call(e.target.files);e.target.value='';
+  if(!P||!fs.length)return;
+  toast(sz?sz[0]+'×'+sz[1]+' 규격으로 변환 중…':'원본 비율로 등록 중…');var n=0;
+  var ref=q('.kive-portfolio-img',P),base=ref?ref.getAttribute('style'):'display:block;width:100%;max-width:100%;margin:0;padding:0;border-radius:15px;background:#F1EAED;height:auto;object-fit:contain;';
   base=base.replace(/aspect-ratio:[^;]*;?/g,'').trim();if(base.slice(-1)!==';')base+=';';
   for(var i=0;i<fs.length;i++){
-    try{var u=await fit(fs[i],sz[0],sz[1]),im=document.createElement('img');
-      im.alt='';im.className='kive-portfolio-img';im.src=u;im.setAttribute('style',base+' aspect-ratio:'+sz[0]+' / '+sz[1]+';');P.appendChild(im);n++}catch(x){}
+    try{
+      var u=await fit(fs[i],sz&&sz[0],sz&&sz[1]),im=document.createElement('img');
+      im.alt='';im.className='kive-portfolio-img';im.src=u;
+      im.setAttribute('style',base+(sz?' aspect-ratio:'+sz[0]+' / '+sz[1]+';':''));
+      if(sz)im.setAttribute('data-kive-ratio',(sz[0]/sz[1]).toFixed(6));
+      P.appendChild(im);n++;
+    }catch(x){}
   }
-  save();toast(n+'장 등록됨 ('+sz[0]+'×'+sz[1]+')');
+  save();toast(n+'장 등록됨'+(sz?' ('+sz[0]+'×'+sz[1]+')':' · 원본 비율 유지'));
 });
 var dl=0;
 function isPf(){return sel&&sel.tagName==='IMG'&&sel.classList.contains('kive-portfolio-img')}
@@ -2724,7 +2754,22 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   if(!root)return;
   var defaultCategories=[{id:'poster',label:'포스터',panel:'kive-poster'},{id:'schedule',label:'스케줄표',panel:'kive-schedule'},{id:'ppt',label:'PPT',panel:'kive-ppt'},{id:'replay',label:'다시보기 썸네일',panel:'kive-replay'},{id:'banner',label:'치지직 배너',panel:'kive-banner'}];
   var categoryMap={};
-  var imageStyle='display:block;width:100%;max-width:100%;margin:0;padding:0;border-radius:15px;background:#F1EAED;height:auto;object-fit:contain;';
+  var imageStyle='display:block;width:100%;max-width:100%;margin:0;padding:0;border-radius:15px;background:#F1EAED;height:auto;object-fit:cover;';
+  function portfolioRatio(category){
+    var v=String((category&&category.label)||'')+' '+String((category&&category.id)||'');
+    if(/유튜브|youtube|채널.?아트|channel.?art/i.test(v))return 2560/1440;
+    if(/치지직|chzzk|banner/i.test(v))return 1920/540;
+    if(/포스터|poster|live.?2d|라이브.?2d|쇼케이스/i.test(v))return 1500/2100;
+    if(/스케줄표|schedule|ppt|다시보기|replay|썸네일/i.test(v))return 1920/1080;
+    return 0;
+  }
+  function setPortfolioRatio(img,ratio){
+    if(!ratio)return;
+    img.dataset.kiveRatio=String(ratio);
+    function size(){var w=img.getBoundingClientRect().width;if(w>0)img.style.setProperty('--kive-card-height',(w/ratio)+'px');}
+    if(window.ResizeObserver){var ro=new ResizeObserver(size);ro.observe(img);img._kiveResizeObserver=ro;}
+    img.addEventListener('load',size);size();
+  }
   function sizeLogo(){
     var match=root.querySelector('.kive-logo-match'), title=root.querySelector('.kive-logo-title');
     if(!match||!title)return;
@@ -2744,20 +2789,20 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       var id=String(c.id||'');if(!id)return;
       var panelId=c.panel||('kive-cat-'+id);categoryMap[id]=panelId;
       var panel=existingPanels[panelId];
-      if(panel){panel.classList.toggle('kive-poster-grid',/포스터/i.test(String(c.label||c.id||'')));panel.classList.toggle('kive-wide-grid',!/포스터/i.test(String(c.label||c.id||'')));}
-      if(!panel){panel=document.createElement('div');panel.className='kive-portfolio-panel '+(/포스터/i.test(String(c.label||c.id||''))?'kive-poster-grid':'kive-wide-grid');panel.id=panelId;panel.style.cssText='display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:100%;box-sizing:border-box;align-items:start;';panelHost.appendChild(panel);}
+      if(panel){panel.classList.toggle('kive-poster-grid',/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||'')));panel.classList.toggle('kive-wide-grid',!/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||'')));}
+      if(!panel){panel=document.createElement('div');panel.className='kive-portfolio-panel '+(/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||''))?'kive-poster-grid':'kive-wide-grid');panel.id=panelId;panel.style.cssText='display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:100%;box-sizing:border-box;align-items:start;';panelHost.appendChild(panel);}
       panel.innerHTML='';panel.style.display='none';panels[id]=panel;
       if(tabs){
         var tab=document.createElement('button');tab.type='button';tab.className='kive-portfolio-tab';
         tab.style.cssText='padding:9px 16px;border:1px solid #E8DDE1;border-radius:999px;background:#fff;color:#685A60;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;';
         tab.textContent=c.label||id;tab.setAttribute('data-category-id',id);
-        tab.onclick=function(){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){t.style.borderColor='#E8DDE1';t.style.background='#fff';t.style.color='#685A60';});root.querySelectorAll('.kive-portfolio-panel').forEach(function(p){p.style.display='none';});tab.style.borderColor='#81354B';tab.style.background='#81354B';tab.style.color='#fff';panel.style.display='grid';};
+        tab.onclick=function(){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){var on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});root.querySelectorAll('.kive-portfolio-panel').forEach(function(p){p.style.display='none';});panel.style.display='grid';};
         tabs.appendChild(tab);
       }
     });
     // Hide unused legacy panels so only configured categories are displayed.
     Object.keys(existingPanels).forEach(function(id){if(!Object.keys(panels).some(function(catId){return panels[catId]===existingPanels[id];})){existingPanels[id].style.display='none';existingPanels[id].innerHTML='';}});
-    var active=categories[0];if(active&&panels[active.id]){panels[active.id].style.display='grid';if(tabs){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){var on=t.getAttribute('data-category-id')===active.id;t.style.background=on?'#81354B':'#fff';t.style.color=on?'#fff':'#685A60';t.style.borderColor=on?'#81354B':'#E8DDE1';});}}
+    var active=categories[0];if(active&&panels[active.id]){panels[active.id].style.display='grid';if(tabs){tabs.querySelectorAll('.kive-portfolio-tab').forEach(function(t){var on=t.getAttribute('data-category-id')===active.id;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});}}
 
     var portfolioItems=(data.portfolio||[]).map(function(item,index){return {item:item,index:index};});
     if((data.portfolioSortMode||'latest')==='latest'){
@@ -2772,7 +2817,9 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     }
     portfolioItems.forEach(function(entry){var item=entry.item;
       var panel=panels[item.category]; if(!panel||!item.path)return;
-      var img=document.createElement('img');img.className='kive-portfolio-img';img.alt=item.title||'';img.loading=(active&&panels[active.id]===panel)?'eager':'lazy';img.decoding='async';img.src=item.path;img.style.cssText=imageStyle;
+      var img=document.createElement('img');img.className='kive-portfolio-img';img.alt=item.title||'';img.loading=(active&&panels[active.id]===panel)?'eager':'lazy';img.decoding='async';img.draggable=false;img.src=item.path;img.style.cssText=imageStyle;
+      var cat=categories.filter(function(c){return String(c.id)===String(item.category)})[0];
+      setPortfolioRatio(img,portfolioRatio(cat));
       img.addEventListener('error',function(){img.remove();});
       panel.appendChild(img);
     });
@@ -3814,5 +3861,155 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   margin-bottom:15px!important;
 }
 </style>
+
+<style id="kive-requested-dec05-adjustments">
+/* 달력: 날짜는 위쪽 중앙에 고정하고, 상태 글씨만 그 아래에 표시 */
+#stage .kive-calendar-grid .kive-day:not(.kive-empty){
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;text-align:center!important;
+  padding:8px 3px 5px!important;gap:0!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-day-num{
+  display:block!important;width:100%!important;margin:0!important;padding:0!important;
+  text-align:center!important;line-height:1.2!important;font-size:18px!important;
+}
+#stage .kive-day .kive-schedule-status-label{
+  display:block!important;width:100%!important;margin:6px 0 0!important;padding:0!important;
+  text-align:center!important;font-size:14px!important;line-height:1.2!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+/* 포트폴리오 선택 탭: 채워진 배경 대신 연한 배경 + 선명한 글씨 */
+#stage .kive-portfolio-tab,
+#stage .kive-portfolio-tab.active,
+#stage .kive-portfolio-tab[aria-selected="true"]{
+  background:#fff!important;color:#C45C77!important;
+  border:1px solid #C45C77!important;font-weight:700!important;
+  box-shadow:none!important;
+}
+#stage .kive-portfolio-tab.active,
+#stage .kive-portfolio-tab[aria-selected="true"]{
+  background:#F8E9EE!important;border-color:#C45C77!important;
+  color:#A94360!important;box-shadow:0 0 0 1px rgba(196,92,119,.12)!important;
+}
+/* 규격이 지정된 포트폴리오는 썸네일 비율로 크롭하고, 클릭 시 원본 전체 표시 */
+#stage .kive-portfolio-panel img.kive-portfolio-img[data-kive-ratio]{
+  height:var(--kive-card-height,auto)!important;max-height:none!important;
+  object-fit:cover!important;aspect-ratio:auto!important;cursor:zoom-in!important;
+}
+#stage .kive-portfolio-panel img.kive-portfolio-img:not([data-kive-ratio]){
+  height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;
+}
+/* 견적 확인 구분선: 기존 위치를 건드리지 않고 모두 동일한 1px */
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-note,
+#stage .kive-price-options > .kive-price-group::after{
+  border-bottom-width:1px!important;
+  height:auto;
+}
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-note{
+  border-bottom-color:#E8DDE1!important;
+}
+/* 모바일 날짜 글자만 살짝 확대, PC는 달력 날짜 크기 수준 */
+@media(max-width:768px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{font-size:16px!important}
+  #stage .kive-day .kive-schedule-status-label{font-size:11px!important;margin-top:5px!important}
+}
+/* 모바일 텍스트의 불필요한 아래쪽 이동 보정 */
+@media(max-width:768px){
+  #stage .kive-page :is(.kive-section-title,.kive-calendar-month,.kive-calendar-slide>div:first-child>div:first-child,
+  .kive-calendar-head .kive-week,.kive-process-name,.kive-notice summary,.kive-label,
+  .kive-price-group-title,.kive-price-label,.kive-price-number,.kive-result-label,
+  .kive-portfolio-tab,.kive-form-purpose label span,.kive-purpose label span){
+    vertical-align:middle!important;
+  }
+}
+#kive-image-viewer{cursor:zoom-out}
+#kive-image-viewer button{cursor:pointer}
+</style>
+<style id="kive-user-style-correction-20261205">
+/* 포트폴리오 탭: 요청한 원래 디자인으로 복구 */
+#stage .kive-portfolio-tab,
+#stage .kive-portfolio-tab:not(.active):not([aria-selected="true"]){
+  background:#fff!important;
+  color:#C45C77!important;
+  border:1px solid #C45C77!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+#stage .kive-portfolio-tab.active,
+#stage .kive-portfolio-tab[aria-selected="true"]{
+  background:#C45C77!important;
+  color:#fff!important;
+  border:1px solid #C45C77!important;
+  font-weight:700!important;
+  box-shadow:0 3px 12px rgba(196,92,119,.22)!important;
+  transform:none!important;
+}
+/* 로고 아래 GRAPHIC DESIGNER KIVE 문구를 모바일에서도 정확히 중앙 정렬 */
+#stage .kive-logo-match{
+  align-items:center!important;
+}
+#stage .kive-logo-title{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  align-self:stretch!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  transform:none!important;
+}
+@media(max-width:768px){
+  #stage .kive-logo-match{margin-left:auto!important;margin-right:auto!important}
+  #stage .kive-logo-title{
+    width:100%!important;text-align:center!important;
+    padding-left:0!important;padding-right:0!important;
+  }
+}
+</style>
+<script id="kive-portfolio-viewer-and-save-guard">
+(function(){
+  var viewer=document.createElement('div');
+  viewer.id='kive-image-viewer';
+  viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');
+  viewer.setAttribute('aria-label','포트폴리오 이미지 크게 보기');
+  viewer.innerHTML='<button type="button" aria-label="닫기">×</button><img alt="">';
+  document.body.appendChild(viewer);
+  var big=viewer.querySelector('img'),close=viewer.querySelector('button'),lastFocus=null;
+  function closeViewer(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');big.removeAttribute('src');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  function openViewer(img){
+    if(!img||document.body.classList.contains('editing'))return;
+    lastFocus=document.activeElement;big.src=img.currentSrc||img.src;big.alt=img.alt||'포트폴리오 이미지';
+    viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';close.focus();
+  }
+  close.addEventListener('click',closeViewer);
+  viewer.addEventListener('click',function(e){if(e.target===viewer)closeViewer();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&viewer.classList.contains('open'))closeViewer();});
+  document.addEventListener('click',function(e){
+    var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img.kive-portfolio-img');
+    if(img&&!document.body.classList.contains('editing')){e.preventDefault();openViewer(img);}
+  });
+  /* 저장 메뉴/이미지 드래그/길게 누르기에서 흔히 쓰이는 기본 동작을 차단 */
+  document.addEventListener('contextmenu',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
+  });
+  document.addEventListener('dragstart',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
+  });
+  document.addEventListener('selectstart',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
+  });
+  var touchTimer=null,touchTarget=null;
+  document.addEventListener('touchstart',function(e){
+    var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img');
+    if(!img)return;touchTarget=img;clearTimeout(touchTimer);
+    touchTimer=setTimeout(function(){touchTarget=null;},450);
+  },{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(touchTimer);touchTarget=null;},{passive:true});});
+})();
+</script>
+
 </body>
 </html>
