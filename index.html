@@ -1989,6 +1989,120 @@ body.owner #stage{padding-bottom:140px}
 }
 </style>
 
+
+<style id="kive-user-adjustments-20261206">
+/* 로고 문구는 사진 폭을 기준으로 정확히 중앙 정렬 */
+#stage .kive-logo-match{width:180px!important;max-width:90%!important;align-items:center!important}
+#stage .kive-logo-match>img{display:block!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}
+#stage .kive-logo-title{display:block!important;width:100%!important;text-align:center!important;white-space:nowrap!important}
+
+/* 견적의 세 구분선: 겹침 없이 동일한 1px */
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-note{box-shadow:none!important}
+#stage .kive-price-options>.kive-price-group:first-of-type>label.kive-price-row:first-of-type,
+#stage .kive-price-options>.kive-price-group:first-of-type>label.kive-price-row:nth-of-type(3),
+#stage .kive-price-options>.kive-price-group:nth-of-type(2)>label.kive-price-row:nth-of-type(2){
+  border-bottom:1px solid #eadde1!important;
+  outline:0!important;
+}
+#stage .kive-price-options>.kive-price-group:first-of-type>label.kive-price-row.has-note,
+#stage .kive-price-options>.kive-price-group:nth-of-type(2)>label.kive-price-row.has-note{border-bottom:0!important}
+#stage .kive-price-options>.kive-price-group:first-of-type>label.kive-price-row.has-note+.kive-price-note,
+#stage .kive-price-options>.kive-price-group:nth-of-type(2)>label.kive-price-row.has-note+.kive-price-note{
+  border-bottom:1px solid #eadde1!important;
+}
+
+/* 포트폴리오: PPT 두 열, 유튜브 채널 아트 한 열, 치지직 배너 두 열 */
+#stage #kive-ppt{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#stage .kive-portfolio-panel.kive-youtube-grid,
+#stage .kive-portfolio-panel.kive-youtube-grid,
+#stage .kive-portfolio-panel[id*="youtube" i],
+#stage .kive-portfolio-panel[id*="channel" i]{grid-template-columns:minmax(0,1fr)!important}
+#stage .kive-portfolio-panel[id*="youtube" i],
+#stage .kive-portfolio-panel[id*="channel" i]{grid-template-columns:minmax(0,1fr)!important}
+#stage .kive-portfolio-panel.kive-youtube-grid img,
+#stage .kive-portfolio-panel[id*="youtube" i] img,
+#stage .kive-portfolio-panel[id*="channel" i] img{
+  aspect-ratio:2560/423!important;
+  object-fit:cover!important;
+}
+#stage .kive-portfolio-panel.kive-chzzk-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#stage #kive-banner{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#stage #kive-banner img{aspect-ratio:2560/540!important;object-fit:cover!important}
+
+/* 모바일 달력: 날짜 바로 아래 상태 문구, 숫자는 작게. 셀 높이/공백은 추가하지 않음 */
+@media(max-width:768px){
+  #stage .kive-logo-match{width:125px!important}
+  #stage .kive-logo-title{font-size:10px!important;text-align:center!important}
+  #stage .kive-calendar-grid .kive-day:not(.kive-empty){
+    justify-content:flex-start!important;
+    gap:1px!important;
+    padding:4px 2px 4px!important;
+  }
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    font-size:12px!important;
+    line-height:1.15!important;
+    margin:0!important;
+  }
+  #stage .kive-day .kive-schedule-status-label{
+    position:static!important;
+    margin:0!important;
+    padding:0!important;
+    font-size:8px!important;
+    line-height:1.1!important;
+  }
+  /* 견적 요약의 사용 목적을 한 줄로 유지 */
+  #stage .kive-result-row{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    flex-wrap:nowrap!important;
+    gap:8px!important;
+    min-width:0!important;
+  }
+  #stage #kivePurposeText{
+    display:inline-block!important;
+    flex:0 0 auto!important;
+    white-space:nowrap!important;
+    font-size:12px!important;
+  }
+  #stage .kive-result-label{min-width:0!important;white-space:nowrap!important;font-size:12px!important}
+  #stage .kive-purpose{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
+  #stage .kive-purpose label{flex:1 1 0!important;min-width:0!important}
+  #stage .kive-purpose label span{white-space:nowrap!important;padding:8px 8px!important;font-size:11px!important}
+  /* 모바일 이미지 확대는 페이지 중앙이 아닌 현재 화면에 고정 */
+  #kive-image-viewer{
+    position:fixed!important;inset:0!important;
+    width:100vw!important;height:100vh!important;height:100dvh!important;
+    padding:14px!important;overflow:hidden!important;
+    align-items:center!important;justify-content:center!important;
+  }
+  #kive-image-viewer img{
+    max-width:calc(100vw - 28px)!important;
+    max-height:calc(100dvh - 70px)!important;
+    width:auto!important;height:auto!important;
+    object-fit:contain!important;
+  }
+  #kive-image-viewer button{position:absolute!important;top:10px!important;right:10px!important}
+  /* 모바일에서 포트폴리오 카드 열 수 */
+  #stage #kive-ppt{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #stage .kive-portfolio-panel.kive-youtube-grid,
+  #stage .kive-portfolio-panel[id*="youtube" i],
+  #stage .kive-portfolio-panel[id*="channel" i]{grid-template-columns:minmax(0,1fr)!important}
+  #stage #kive-banner{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* 글자 글리프만 1px 아래로 보정 (요소의 크기/레이아웃은 유지) */
+  #stage :where(
+    .kive-logo-title,.kive-section-title,.kive-calendar-slide>div:first-child>div:first-child,
+    .kive-calendar-head .kive-week,.kive-day-num,.kive-schedule-status-label,
+    .kive-calendar-guide,.kive-process-name,.kive-notice summary,
+    .kive-notice-content p,.kive-price-group-title,.kive-price-label,
+    .kive-price-number,.kive-result-label,.kive-result-price,#kivePurposeText,
+    .kive-portfolio-tab,.kive-label,.kive-form-purpose label span,
+    .kive-purpose label span,.kive-add-color,.kive-copy-button
+  ){position:relative!important;top:1px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="stage"></div>
@@ -2757,7 +2871,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   var imageStyle='display:block;width:100%;max-width:100%;margin:0;padding:0;border-radius:15px;background:#F1EAED;height:auto;object-fit:cover;';
   function portfolioRatio(category){
     var v=String((category&&category.label)||'')+' '+String((category&&category.id)||'');
-    if(/유튜브|youtube|채널.?아트|channel.?art/i.test(v))return 2560/1440;
+    if(/유튜브|youtube|채널.?아트|channel.?art/i.test(v))return 2560/423;
     if(/치지직|chzzk|banner/i.test(v))return 1920/540;
     if(/포스터|poster|live.?2d|라이브.?2d|쇼케이스/i.test(v))return 1500/2100;
     if(/스케줄표|schedule|ppt|다시보기|replay|썸네일/i.test(v))return 1920/1080;
@@ -2771,11 +2885,14 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     img.addEventListener('load',size);size();
   }
   function sizeLogo(){
-    var match=root.querySelector('.kive-logo-match'), title=root.querySelector('.kive-logo-title');
-    if(!match||!title)return;
-    title.style.whiteSpace='nowrap';
-    var width=Math.ceil(title.getBoundingClientRect().width);
-    if(width>0){match.style.width=width+'px';match.style.maxWidth='90%';}
+    var match=root.querySelector('.kive-logo-match');
+    if(!match)return;
+    /* 로고 사진 자체를 기준으로 폭을 고정하고 아래 문구는 그 중앙에 배치 */
+    match.style.width=(window.innerWidth<=600?'125px':'180px');
+    match.style.maxWidth='90%';
+    match.style.alignItems='center';
+    var title=match.querySelector('.kive-logo-title');
+    if(title){title.style.width='100%';title.style.whiteSpace='nowrap';title.style.textAlign='center';}
   }
   function render(data){
     var categories=(data.portfolioCategories&&data.portfolioCategories.length?data.portfolioCategories:defaultCategories);
@@ -2789,7 +2906,13 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       var id=String(c.id||'');if(!id)return;
       var panelId=c.panel||('kive-cat-'+id);categoryMap[id]=panelId;
       var panel=existingPanels[panelId];
-      if(panel){panel.classList.toggle('kive-poster-grid',/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||'')));panel.classList.toggle('kive-wide-grid',!/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||'')));}
+      if(panel){
+        var categoryText=String(c.label||'')+' '+String(c.id||'');
+        panel.classList.toggle('kive-poster-grid',/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(categoryText));
+        panel.classList.toggle('kive-wide-grid',!/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(categoryText));
+        panel.classList.toggle('kive-youtube-grid',/유튜브|youtube|채널.?아트|channel.?art/i.test(categoryText));
+        panel.classList.toggle('kive-chzzk-grid',/치지직|chzzk/i.test(categoryText));
+      }
       if(!panel){panel=document.createElement('div');panel.className='kive-portfolio-panel '+(/포스터|live.?2d|라이브.?2d|쇼케이스/i.test(String(c.label||c.id||''))?'kive-poster-grid':'kive-wide-grid');panel.id=panelId;panel.style.cssText='display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:100%;box-sizing:border-box;align-items:start;';panelHost.appendChild(panel);}
       panel.innerHTML='';panel.style.display='none';panels[id]=panel;
       if(tabs){
