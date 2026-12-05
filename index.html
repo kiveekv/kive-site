@@ -4134,5 +4134,169 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 })();
 </script>
 
+
+
+<style id="kive-followup-refinements-20261206">
+/* 달력: 날짜 바로 아래에 상태 문구를 붙여 배치 */
+#stage .kive-calendar-grid .kive-day:not(.kive-empty){
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-day-num{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.15!important;
+  text-align:center!important;
+}
+#stage .kive-day .kive-schedule-status-label{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.1!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+
+/* PC 견적: 표시한 세 행의 선은 가상 요소 없이 실제 1px 테두리 하나만 사용 */
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="30000"]),
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="40000"]):not(.has-note),
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > label.kive-price-row:has(input.kive-extra[value="5000"]):not(.has-note){
+  border:0!important;
+  border-bottom:1px solid #E8DDE1!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background-image:none!important;
+}
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="30000"])::before,
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="40000"]):not(.has-note)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > label.kive-price-row:has(input.kive-extra[value="5000"]):not(.has-note)::before,
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="30000"])::after,
+#stage .kive-price-options > .kive-price-group:first-of-type > label.kive-price-row:has(input[name="kive-base"][value="40000"]):not(.has-note)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > label.kive-price-row:has(input.kive-extra[value="5000"]):not(.has-note)::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+/* 유튜브 채널 아트는 화면 크기와 무관하게 항상 한 줄에 하나 */
+#stage .kive-portfolio-panel.kive-youtube-grid,
+#stage .kive-portfolio-panel.kive-youtube-grid.kive-wide-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+}
+#stage .kive-portfolio-panel.kive-youtube-grid img{
+  width:100%!important;
+  max-width:100%!important;
+  aspect-ratio:2560/423!important;
+  object-fit:cover!important;
+}
+
+/* 포트폴리오 이미지와 카테고리 선택에 부드러운 등장/선택 모션 */
+#stage .kive-portfolio-panel[style*="display: grid"] img{
+  animation:kivePortfolioImageReveal .48s cubic-bezier(.2,.7,.2,1) both;
+}
+#stage .kive-portfolio-panel[style*="display: grid"] img:nth-child(2n){animation-delay:.045s}
+#stage .kive-portfolio-panel[style*="display: grid"] img:nth-child(3n){animation-delay:.09s}
+#stage .kive-portfolio-tab{
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,
+             box-shadow .2s ease,transform .2s ease!important;
+  transform-origin:center!important;
+}
+#stage .kive-portfolio-tab:active{
+  transform:translateY(1px) scale(.97)!important;
+}
+#stage .kive-portfolio-tab.active,
+#stage .kive-portfolio-tab[aria-selected="true"]{
+  animation:kivePortfolioTabSelect .3s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes kivePortfolioImageReveal{
+  from{opacity:0;transform:translateY(9px) scale(.99);filter:blur(2px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes kivePortfolioTabSelect{
+  0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(196,92,119,0)}
+  65%{transform:scale(1.025);box-shadow:0 3px 13px rgba(196,92,119,.2)}
+  100%{transform:scale(1);box-shadow:0 3px 12px rgba(196,92,119,.22)}
+}
+
+@media(max-width:768px){
+  /* 모바일 달력: 숫자를 줄이고 상태 글씨를 바로 아래에 배치 */
+  #stage .kive-calendar-grid .kive-day:not(.kive-empty){
+    padding:5px 2px 4px!important;
+    gap:0!important;
+    min-height:0!important;
+  }
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    font-size:12px!important;
+    line-height:1.15!important;
+  }
+  #stage .kive-day .kive-schedule-status-label{
+    margin:0!important;
+    font-size:8px!important;
+    line-height:1.1!important;
+  }
+
+  /* 로고 아래 문구는 모바일에서 다시 읽기 편한 크기로 */
+  #stage .kive-logo-title{font-size:12px!important;line-height:1.3!important}
+
+  /* 모바일 사용 목적 칩: 가로로 납작하게 늘리지 않고 각 칸 안에서 중앙 정렬 */
+  #stage .kive-purpose{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:7px!important;
+  }
+  #stage .kive-purpose label{
+    display:flex!important;
+    flex:1 1 0!important;
+    min-width:0!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+  }
+  #stage .kive-purpose label span{
+    display:flex!important;
+    width:100%!important;
+    min-height:38px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:8px 3px!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+    box-sizing:border-box!important;
+  }
+
+  /* 이전의 1px 아래 보정을 해제하고 거의 원래 중앙 위치로 */
+  #stage .kive-page :is(
+    .kive-logo-title,.kive-section-title,.kive-calendar-slide>div:first-child>div:first-child,
+    .kive-calendar-head .kive-week,.kive-day-num,.kive-schedule-status-label,
+    .kive-calendar-guide,.kive-process-name,.kive-notice summary,
+    .kive-notice-content p,.kive-price-group-title,.kive-price-label,
+    .kive-price-number,.kive-result-label,.kive-result-price,#kivePurposeText,
+    .kive-portfolio-tab,.kive-label,.kive-form-purpose label span,
+    .kive-purpose label span,.kive-add-color,.kive-copy-button
+  ){top:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage .kive-portfolio-panel[style*="display: grid"] img,
+  #stage .kive-portfolio-tab.active,
+  #stage .kive-portfolio-tab[aria-selected="true"]{
+    animation:none!important;
+  }
+}
+</style>
+
 </body>
 </html>
