@@ -4411,3 +4411,50 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   box-sizing:border-box!important;
 }
 </style>
+
+
+<style id="kive-final-user-request-20261206">
+/* 모바일: 달력 자체(날짜/칸/간격)는 원본 상태 그대로 두고 범례만 유지·미세 조정 */
+@media (max-width: 768px){
+  #stage .kive-calendar-guide{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    white-space:nowrap!important;
+    gap:10px!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    white-space:nowrap!important;
+    position:relative!important;
+    top:-1px!important;
+    margin:0!important;
+  }
+  /* 범례 글자만 1px 위: 색상칸은 반대 방향으로 보정해 원래 위치 유지 */
+  #stage .kive-calendar-guide .kive-guide-item > span:first-child{
+    position:relative!important;
+    top:1px!important;
+  }
+}
+
+/* 견적 확인: 선과 체크박스는 그대로, 텍스트만 1px 위로 */
+#stage .kive-price-options .kive-price-group-title,
+#stage .kive-price-options .kive-price-number,
+#stage .kive-price-options .kive-price-note{
+  position:relative!important;
+  top:-1px!important;
+}
+#stage .kive-price-options .kive-price-label{
+  position:relative!important;
+  top:-1px!important;
+}
+#stage .kive-price-options .kive-price-label > input{
+  position:relative!important;
+  top:1px!important;
+}
+</style>
