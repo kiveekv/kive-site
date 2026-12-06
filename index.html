@@ -2975,13 +2975,10 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     }
     function isYoutubeOnlyAsset(item){
       var meta=normCategory(itemMetadataText(item));
-      return /유튜브채널아트|유튜브배너|유튜브채널배너|youtubechannelart|youtubebanner|youtubechannelbanner|channelart|channelbanner|youtubeart|채널아트/.test(meta);
+      return /유튜브채널아트|유튜브배너|youtubechannelart|youtubebanner|channelart|channelbanner|youtubeart|채널아트/.test(meta);
     }
     function resolveItemCategory(item){
       item=item||{};
-      /* 제목/파일명에 유튜브 채널 아트가 명시된 항목은 잘못 저장된 일반 카테고리보다
-         유튜브 전용 카테고리를 우선한다. 가로세로 비율로는 분류하지 않는다. */
-      if(youtubeCategory&&isYoutubeOnlyAsset(item))return youtubeCategory;
       var raw=[];
       /* 저장된 category/categoryId가 유튜브 채널 아트를 가리키면 파일명·가로세로 비율과
          무관하게 유튜브 전용 패널을 우선 확정한다. */
@@ -2990,7 +2987,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       });
       for(var i=0;i<raw.length;i++){
         var value=normCategory(raw[i]);if(!value)continue;
-        if(youtubeCategory && (value===normCategory(youtubeCategory.id) || value===normCategory(youtubeCategory.label) || /유튜브채널아트|youtubechannelart|channelart/.test(value))) return youtubeCategory;
         var exact=categories.filter(function(c){
           return normCategory(c.id)===value||normCategory(c.label)===value;
         })[0];
@@ -3047,6 +3043,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       });
     }
     var imageLoadCounts=Object.create(null),seenImages=Object.create(null);
+    var youtubePixelHashes=Object.create(null),pendingOtherImages=[];
     portfolioItems.forEach(function(entry){
       var item=entry.item||{},cat=resolveItemCategory(item);
       if(!cat||!item.path)return;
@@ -3072,6 +3069,28 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       var imageIndex=imageLoadCounts[itemCategory]||0;imageLoadCounts[itemCategory]=imageIndex+1;
       var img=document.createElement('img');img.className='kive-portfolio-img';img.alt=item.title||'';
       img.setAttribute('data-kive-category-id',itemCategory);
+      /* 동일 원본 이미지가 다른 카테고리에 중복 저장된 경우에만 픽셀 지문으로 제거한다. */
+      img.addEventListener('load',function(){
+        try{
+          var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+          if(!ctx||!img.naturalWidth||!img.naturalHeight)return;
+          canvas.width=32;canvas.height=32;ctx.clearRect(0,0,32,32);ctx.drawImage(img,0,0,32,32);
+          var pixels=ctx.getImageData(0,0,32,32).data,hash=2166136261;
+          for(var pi=0;pi<pixels.length;pi++){
+            var q=(pixels[pi]>>3)&31;hash^=q;hash=Math.imul(hash,16777619);
+          }
+          hash=String(hash>>>0);
+          if(itemCategory===String(youtubeCategory&&youtubeCategory.id||'')){
+            youtubePixelHashes[hash]=true;
+            pendingOtherImages.slice().forEach(function(other){
+              if(other.hash===hash&&other.img.isConnected)other.img.remove();
+            });
+          }else{
+            if(youtubePixelHashes[hash]){img.remove();return;}
+            pendingOtherImages.push({img:img,hash:hash});
+          }
+        }catch(e){/* 캔버스 접근이 제한되면 기존 경로/파일명 중복 검사를 유지한다. */}
+      });
       /* 처음 보이는 카테고리도 첫 두 장만 우선 로드하고 나머지는 브라우저 지연 로딩 */
       img.loading=(isActive&&imageIndex<2)?'eager':'lazy';img.decoding='async';
       if(isActive&&imageIndex===0)img.fetchPriority='high';
@@ -4336,19 +4355,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   box-shadow:none!important;
 }
 
-/* 유튜브 채널 아트는 화면 크기와 무관하게 항상 한 줄에 하나 */
-#stage .kive-portfolio-panel.kive-youtube-grid,
-#stage .kive-portfolio-panel.kive-youtube-grid.kive-wide-grid{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-}
-#stage .kive-portfolio-panel.kive-youtube-grid img{
-  width:100%!important;
-  max-width:100%!important;
-  aspect-ratio:2560/423!important;
-  object-fit:cover!important;
-}
-
 /* 포트폴리오 이미지와 카테고리 선택에 부드러운 등장/선택 모션 */
 #stage .kive-portfolio-panel[style*="display: grid"] img{
   animation:kivePortfolioImageReveal .48s cubic-bezier(.2,.7,.2,1) both;
@@ -4465,20 +4471,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
 }
 
-/* 유튜브 채널 아트: 동적 생성/기존 패널 모두 PC·모바일 한 열로 고정 */
-#stage .kive-portfolio-panel.kive-youtube-grid,
-#stage .kive-portfolio-panel.kive-youtube-grid.kive-wide-grid,
-#stage .kive-portfolio-panel[id*="youtube" i],
-#stage .kive-portfolio-panel[id*="channel" i]{
-  grid-template-columns:minmax(0,1fr)!important;
-}
-#stage .kive-portfolio-panel.kive-youtube-grid img,
-#stage .kive-portfolio-panel[id*="youtube" i] img,
-#stage .kive-portfolio-panel[id*="channel" i] img{
-  grid-column:1 / -1!important;width:100%!important;max-width:100%!important;
-  aspect-ratio:2560/423!important;object-fit:cover!important;
-}
-
 /* 모바일은 확대 모달 없이 포트폴리오 이미지를 현재 페이지 안에서 바로 확인 */
 @media(max-width:768px){
   #stage .kive-portfolio-panel img.kive-portfolio-img{cursor:default!important}
@@ -4566,17 +4558,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   text-align:center!important;
   white-space:nowrap!important;
 }
-/* 유튜브 비율/한 열 레이아웃은 유튜브 카테고리 패널에만 적용 */
-#stage .kive-portfolio-panel.kive-youtube-grid{
-  grid-template-columns:minmax(0,1fr)!important;
-}
-#stage .kive-portfolio-panel.kive-youtube-grid img.kive-portfolio-img{
-  grid-column:1!important;
-  width:100%!important;
-  max-width:100%!important;
-  aspect-ratio:2560/423!important;
-  object-fit:cover!important;
-}
+/* 유튜브 채널 아트 이미지 크기·비율은 기존 공통 이미지 스타일을 그대로 사용 */
 /* 모바일 로고 문구는 이미지와 별도로 폭을 확보해 양쪽으로 튀어나오지 않게 중앙 정렬 */
 #stage .kive-logo-match{
   width:180px!important;
@@ -4669,17 +4651,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   text-align:center!important;
   white-space:nowrap!important;
 }
-/* 유튜브 채널 아트 전용 레이아웃/비율은 해당 패널 안에서만 적용 */
-#stage .kive-portfolio-panel.kive-youtube-grid{
-  grid-template-columns:minmax(0,1fr)!important;
-}
-#stage .kive-portfolio-panel.kive-youtube-grid > img.kive-portfolio-img{
-  grid-column:1!important;
-  width:100%!important;
-  max-width:100%!important;
-  aspect-ratio:2560/423!important;
-  object-fit:cover!important;
-}
+/* 유튜브 채널 아트 이미지 크기·비율은 기존 공통 이미지 스타일을 그대로 사용 */
 /* 모바일: 숫자와 휴무/마감 문구의 좌표를 별도로 고정 */
 @media(max-width:768px){
   #stage .kive-calendar-grid{
@@ -5198,90 +5170,151 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
 
 
-<style id="kive-final-user-adjustments-20261206">
-/* 문의 양식 사용 목적: 풍선처럼 부풀던 높이/세로 패딩을 제거하고 낮은 캡슐형으로 고정 */
-#stage .kive-form-purpose{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:8px!important;width:100%!important}
-#stage .kive-form-purpose label{display:flex!important;flex:1 1 0!important;min-width:0!important;align-items:stretch!important;margin:0!important}
-#stage .kive-form-purpose label>span{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;
-  box-sizing:border-box!important;padding:0 8px!important;border-radius:999px!important;
-  line-height:1!important;white-space:nowrap!important;overflow:hidden!important;
-  box-shadow:none!important;
-}
-#stage .kive-form-purpose label>span .kive-form-purpose-text{display:inline-block!important;line-height:1!important}
 
-/* 견적 옵션의 세부 설명과 구분선: 모든 설명 블록의 위/아래 간격을 동일하게 */
-#stage .kive-price-group .kive-price-note{
-  margin:-5px 0 8px 0!important;padding:0 0 9px 30px!important;
-  border-bottom:1px solid #F0EAEC!important;box-sizing:border-box!important;
-}
 
-/* PC: 달력 숫자는 기존 위치에서 추가 1px 아래, 마감/휴무 문구도 1px 아래 */
-@media(min-width:769px){
-  #stage .kive-calendar-grid .kive-day .kive-day-num{transform:translateY(8px)!important;top:auto!important}
-  #stage .kive-day .kive-schedule-status-label{transform:translateY(1px)!important}
-  /* 견적 확인의 사용 목적 문구만 1px 아래 */
-  #stage .kive-purpose label>span{transform:translateY(1px)!important}
-}
+
+<style id="kive-user-requested-pixel-adjustments-20261206">
+/* 날짜 숫자만 현재 위치에서 1px 아래: 기존 transform과 분리된 translate로 추가 이동 */
+#stage .kive-calendar-grid .kive-day .kive-day-num{translate:0 1px!important}
 
 @media(max-width:768px){
-  /* 날짜 숫자: 직전 위치에서 추가 1px 아래 */
-  #stage .kive-calendar-grid .kive-day .kive-day-num{transform:translateY(2px)!important;top:auto!important}
-
-  /* 범례: 깨지지 않던 한 줄 배치로 복원. 항목이 서로 겹치지 않게 고정 */
+  /* 범례는 깨지기 전 원본 인라인 배치로 복구: 우측 정렬 + 필요한 경우 자연 줄바꿈 */
   #stage .kive-calendar-guide{
-    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
-    justify-content:flex-end!important;align-items:center!important;
-    gap:8px!important;margin-top:15px!important;padding:0 2px!important;
-    width:100%!important;box-sizing:border-box!important;white-space:nowrap!important;
+    display:flex!important;flex-direction:row!important;justify-content:flex-end!important;
+    align-items:center!important;flex-wrap:wrap!important;gap:15px!important;
+    margin-top:15px!important;margin-bottom:0!important;padding:0!important;
+    width:auto!important;white-space:normal!important;box-sizing:border-box!important;
+    font-size:11px!important;line-height:normal!important;
   }
   #stage .kive-calendar-guide .kive-guide-item{
-    display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;
-    align-items:center!important;justify-content:flex-start!important;gap:4px!important;
-    margin:0!important;padding:0!important;white-space:nowrap!important;min-width:max-content!important;
+    display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+    margin:0!important;padding:0!important;min-width:0!important;white-space:nowrap!important;
+    position:static!important;top:auto!important;transform:none!important;
+    font-size:11px!important;line-height:normal!important;
   }
   #stage .kive-calendar-guide .kive-guide-item>span:first-child{
-    display:inline-block!important;flex:0 0 10px!important;width:10px!important;height:10px!important;
-    min-width:10px!important;min-height:10px!important;position:static!important;transform:none!important;
+    position:static!important;top:auto!important;transform:none!important;
+    width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;
+    flex:0 0 10px!important;align-self:center!important;
   }
   #stage .kive-calendar-guide .kive-guide-text{
-    display:inline-block!important;position:relative!important;top:-1px!important;
-    transform:none!important;white-space:nowrap!important;line-height:1.2!important;
+    display:inline!important;position:static!important;top:auto!important;
+    transform:none!important;translate:none!important;white-space:nowrap!important;
   }
 
-  /* 작업 과정 숫자만 1px 아래. 원/카드/간격은 이동하지 않음 */
-  #stage .kive-process-number{position:relative!important;top:0!important;transform:none!important}
-  #stage .kive-process-number>.kive-process-number-text{
-    display:inline-block!important;position:relative!important;top:1px!important;
-    transform:none!important;translate:none!important;
+  /* 설명 문구는 고정하고, 그 아래 구분선만 2px 아래로 이동 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;border-bottom:0!important;
+  }
+  #stage .kive-price-options .kive-price-note::after{
+    content:""!important;display:block!important;position:absolute!important;
+    left:0!important;right:0!important;bottom:-2px!important;
+    height:0!important;border:0!important;border-bottom:1px solid #E8DDE1!important;
+    pointer-events:none!important;
   }
 
-  /* 세부 설명과 밑줄은 공통 note 블록의 기존 간격을 유지한 채 통째로 1px 위 */
-  #stage .kive-price-group .kive-price-note{
-    position:relative!important;top:-1px!important;
-    margin:-5px 0 8px 0!important;padding:0 0 9px 30px!important;
-    transform:none!important;translate:none!important;
-  }
-  #stage .kive-price-group .kive-price-note-text{position:static!important;transform:none!important;translate:none!important}
-
-  /* 문의 양식의 텍스트만 1px 위. 입력칸/버튼 박스/선택 칩 크기는 유지 */
-  #stage .kive-form .kive-label,
-  #stage .kive-form-purpose label>span .kive-form-purpose-text,
-  #stage .kive-copy-button .kive-copy-button-text,
-  #stage .kive-form .kive-add-color{
-    position:relative!important;top:-1px!important;transform:none!important;translate:none!important;
-  }
+  /* 문의 양식: 일반 제목만 1px 위. 사용 목적 선택지 텍스트는 별도 지정 */
+  #stage .kive-form .kive-label{translate:0 -1px!important}
+  #stage .kive-form-purpose .kive-form-purpose-text{translate:0 2px!important}
+  #stage .kive-copy-button .kive-copy-button-text{translate:0 1px!important}
 }
 
-/* 유튜브 전용 카테고리: 가로세로 비율과 무관하게 해당 카테고리에서만 한 열 표시 */
-#stage .kive-portfolio-panel#kive-cat-cat-유튜브-채널-아트,
-#stage .kive-portfolio-panel.kive-youtube-grid{
-  grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;
-}
-#stage .kive-portfolio-panel#kive-cat-cat-유튜브-채널-아트>.kive-portfolio-img,
-#stage .kive-portfolio-panel.kive-youtube-grid>.kive-portfolio-img{
-  grid-column:1!important;width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain!important;
+/* PC·모바일 공통: 문의 양식 사용 목적의 세 글자만 2px 아래. 버튼 모양/크기/정렬은 변경하지 않음 */
+#stage .kive-form-purpose .kive-form-purpose-text{position:relative!important;translate:0 2px!important}
+</style>
+
+
+<style id="kive-mobile-match-desktop-calendar-and-estimate">
+/* 모바일 범례: PC에서 정상인 동일한 한 줄/줄바꿈/간격/마커 규칙을 그대로 적용 */
+@media (max-width:768px){
+  #stage .kive-calendar-guide{
+    display:flex!important;
+    flex-direction:row!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    flex-wrap:wrap!important;
+    gap:10px!important;
+    margin-top:15px!important;
+    margin-bottom:0!important;
+    padding:0!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    white-space:normal!important;
+    font-size:11px!important;
+    line-height:1.4!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    margin:0!important;
+    padding-top:1px!important;
+    position:relative!important;
+    top:1px!important;
+    transform:translateY(3px)!important;
+    white-space:nowrap!important;
+    font-size:12px!important;
+    line-height:1.4!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
+    display:inline-block!important;
+    position:relative!important;
+    top:-1px!important;
+    transform:none!important;
+    width:12px!important;height:12px!important;
+    min-width:12px!important;min-height:12px!important;
+    flex:0 0 12px!important;
+    align-self:center!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    display:inline!important;position:static!important;
+    top:auto!important;transform:none!important;translate:none!important;
+    white-space:nowrap!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important}
+
+  /* 견적 확인: PC와 같은 원래 행/세부설명 선 사용. 모바일에서 추가된 가상 선은 완전히 제거 */
+  #stage .kive-price-options .kive-price-row,
+  #stage .kive-price-options .kive-price-row.has-note{
+    box-shadow:none!important;
+  }
+  #stage .kive-price-options .kive-price-row.has-note{
+    border-bottom:0!important;
+  }
+  #stage .kive-price-options .kive-price-note{
+    position:static!important;
+    top:auto!important;
+    margin:0!important;
+    padding:0 0 10px 26px!important;
+    border:0!important;
+    border-bottom:1px solid #eadde1!important;
+    box-shadow:none!important;
+    line-height:1.5!important;
+    text-align:left!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #stage .kive-price-options .kive-price-note::before,
+  #stage .kive-price-options .kive-price-note::after{
+    content:none!important;
+    display:none!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  #stage .kive-price-options > .kive-price-group:nth-of-type(1)::after,
+  #stage .kive-price-options > .kive-price-group:nth-of-type(2)::after{
+    display:block!important;
+    content:""!important;
+    height:1px!important;
+    background:#E8DDE1!important;
+    bottom:-13px!important;
+  }
 }
 </style>
 
