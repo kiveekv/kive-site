@@ -2954,16 +2954,36 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       return String(value==null?'':value).normalize?String(value==null?'':value).normalize('NFKC').toLowerCase().replace(/[\s_\-./]+/g,''):String(value==null?'':value).toLowerCase().replace(/[\s_\-./]+/g,'');
     }
     var youtubeCategory=categories.filter(function(c){return /유튜브|youtube|채널.?아트|channel.?art/i.test(String(c.label||'')+' '+String(c.id||''));})[0]||null;
+    function collectCategoryValues(value,out){
+      if(value==null)return;
+      if(Array.isArray(value)){value.forEach(function(v){collectCategoryValues(v,out);});return;}
+      if(typeof value==='object'){
+        ['id','label','name','value','categoryId','categoryName'].forEach(function(k){
+          if(value[k]!=null)collectCategoryValues(value[k],out);
+        });
+        return;
+      }
+      out.push(String(value));
+    }
+    function itemMetadataText(item){
+      var values=[];
+      ['title','name','filename','fileName','originalName','alt','path','url',
+       'categoryId','category','categoryName','categoryLabel','categories','tags','type']
+      .forEach(function(k){collectCategoryValues(item&&item[k],values);});
+      return values.join(' ');
+    }
+    function isYoutubeOnlyAsset(item){
+      var meta=normCategory(itemMetadataText(item));
+      return /유튜브|youtube|채널아트|channelart|channelbanner|youtubeart/.test(meta);
+    }
     function resolveItemCategory(item){
       item=item||{};
+      /* 유튜브/채널 아트 표식이 어느 메타데이터 필드에 있든 유튜브 패널로만 보냄 */
+      if(youtubeCategory&&isYoutubeOnlyAsset(item))return youtubeCategory;
       var raw=[];
-      ['categoryId','category','categoryName','categoryLabel'].forEach(function(k){
-        var v=item[k];
-        if(v&&typeof v==='object'){
-          raw.push(v.id,v.label,v.name);
-        }else raw.push(v);
+      ['categoryId','category','categoryName','categoryLabel','categories','tags'].forEach(function(k){
+        collectCategoryValues(item[k],raw);
       });
-      /* 저장된 카테고리 값이 있으면 제목/파일명보다 우선하며, 먼저 일치하는 명시 분류를 사용 */
       for(var i=0;i<raw.length;i++){
         var value=normCategory(raw[i]);if(!value)continue;
         var exact=categories.filter(function(c){
@@ -2971,10 +2991,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
         })[0];
         if(exact)return exact;
       }
-      /* 카테고리 값이 없는 구형 데이터만 제목/파일명으로 보조 판별 */
-      var meta=normCategory(String(item.title||'')+' '+String(item.path||''));
-      if(youtubeCategory&&/채널아트|channelart|유튜브채널아트|youtubechannelart/.test(meta))return youtubeCategory;
-      if(youtubeCategory&&raw.some(function(v){return /유튜브|youtube|채널.?아트|channel.?art/i.test(String(v||''));}))return youtubeCategory;
       return null;
     }
     function canonicalImagePath(path){
@@ -3005,6 +3021,19 @@ if(/[?&]h(=|&|$)/.test(location.search)){
         }
       });
     }
+    var youtubeRecordKeys=Object.create(null);
+    if(youtubeCategory){
+      portfolioItems.forEach(function(entry){
+        var item=entry.item||{};
+        if(resolveItemCategory(item)!==youtubeCategory)return;
+        ['id','uid','assetId','fileId','title','name','filename','fileName','originalName'].forEach(function(k){
+          var v=item[k];
+          if(v==null||typeof v==='object')return;
+          var token=normCategory(v);
+          if(token)youtubeRecordKeys[k+':'+token]=true;
+        });
+      });
+    }
     var imageLoadCounts=Object.create(null),seenImages=Object.create(null);
     portfolioItems.forEach(function(entry){
       var item=entry.item||{},cat=resolveItemCategory(item);
@@ -3013,8 +3042,17 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       if(!panel)return;
       var identityKeys=imageIdentityKeys(item.path);
       var key=identityKeys[0]||canonicalImagePath(item.path);
-      if(itemCategory!==String(youtubeCategory&&youtubeCategory.id||'') &&
-         identityKeys.some(function(identity){return !!youtubePaths[identity];}))return;
+      if(itemCategory!==String(youtubeCategory&&youtubeCategory.id||'')){
+        if(identityKeys.some(function(identity){return !!youtubePaths[identity];}))return;
+        var duplicateRecord=false;
+        ['id','uid','assetId','fileId','title','name','filename','fileName','originalName'].forEach(function(k){
+          var v=item[k];
+          if(v==null||typeof v==='object')return;
+          var token=normCategory(v);
+          if(token&&youtubeRecordKeys[k+':'+token])duplicateRecord=true;
+        });
+        if(duplicateRecord)return;
+      }
       var uniqueKey=itemCategory+'|'+key;
       if(seenImages[uniqueKey])return;
       seenImages[uniqueKey]=true;
@@ -3030,51 +3068,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       img.addEventListener('error',function(){img.remove();});
       panel.appendChild(img);
     });
-    /* 같은 이미지 파일이 URL/파일명만 달리해 여러 카테고리에 들어간 경우도 유튜브 패널을 우선해 한 번만 노출 */
-    function dedupeYoutubeImageContent(){
-      if(!youtubeCategory)return;
-      var youtubePanel=panels[String(youtubeCategory.id)];
-      if(!youtubePanel)return;
-      var youtubeImages=[].slice.call(youtubePanel.querySelectorAll('img.kive-portfolio-img'));
-      var otherImages=[].slice.call(root.querySelectorAll('.kive-portfolio-panel img.kive-portfolio-img'))
-        .filter(function(img){return img.parentNode!==youtubePanel;});
-      function fallbackKey(img){
-        var src=String(img.getAttribute('src')||img.src||'').split(/[?#]/)[0].toLowerCase();
-        var file=src.slice(src.lastIndexOf('/')+1);
-        return file?'file:'+file:'url:'+src;
-      }
-      function fingerprint(img){
-        return new Promise(function(resolve){
-          var src=img.currentSrc||img.src||img.getAttribute('src')||'';
-          if(!src){resolve(fallbackKey(img));return;}
-          fetch(src,{cache:'force-cache'}).then(function(r){
-            if(!r.ok)throw new Error('image fetch failed');
-            return r.arrayBuffer();
-          }).then(function(buf){
-            if(window.crypto&&crypto.subtle){
-              return crypto.subtle.digest('SHA-256',buf).then(function(hash){
-                return 'sha256:'+Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-              });
-            }
-            return fallbackKey(img);
-          }).then(resolve).catch(function(){resolve(fallbackKey(img));});
-        });
-      }
-      Promise.all(youtubeImages.map(function(img){return fingerprint(img);})).then(function(keys){
-        var owned=Object.create(null);
-        keys.forEach(function(k){if(k)owned[k]=true;});
-        /* URL/파일명 기준 fallback도 병행 */
-        youtubeImages.forEach(function(img){owned[fallbackKey(img)]=true;});
-        otherImages.forEach(function(img){
-          fingerprint(img).then(function(key){
-            if((key&&owned[key])||owned[fallbackKey(img)]){
-              img.remove();
-            }
-          });
-        });
-      });
-    }
-    dedupeYoutubeImageContent();
     sizeLogo();
   }
   function load(){
@@ -5095,6 +5088,75 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     transform:translateY(-0.5px)!important;
   }
   /* 추가 색상 버튼과 목적 선택 칩은 건드리지 않음 */
+  #stage .kive-add-color,
+  #stage #kiveColors .kive-add-color,
+  #stage .kive-purpose label,
+  #stage .kive-purpose label span,
+  #stage #kivePurposeText{
+    transform:none!important;
+    translate:none!important;
+  }
+}
+</style>
+
+
+<style id="kive-third-pass-final-20261206">
+/* PC 달력 날짜: 빨간 표시 위치까지 충분히 아래로. 상태 문구와 범례는 이동하지 않음 */
+@media(min-width:769px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    transform:translateY(7px)!important;
+  }
+  /* PC 범례는 수정 전 인라인 텍스트처럼 복원 */
+  #stage .kive-calendar-guide .kive-guide-item .kive-guide-text{
+    display:contents!important;
+    position:static!important;
+    top:auto!important;
+    transform:none!important;
+    translate:none!important;
+  }
+  /* PC 문의 양식의 '+ 추가 색상' 글자만 1px 아래 */
+  #stage .kive-form .kive-add-color,
+  #stage #kiveColors .kive-add-color{
+    position:relative!important;
+    top:1px!important;
+    transform:none!important;
+    translate:none!important;
+  }
+}
+
+/* 모바일: 글자만 최소 한 단계(1 CSS px) 위. 요소/버튼/색상칸은 이동하지 않음 */
+@media(max-width:768px){
+  #stage .kive-calendar-guide .kive-guide-item .kive-guide-text{
+    display:inline-block!important;
+    transform:translateY(-1px)!important;
+  }
+  #stage .kive-process-number>.kive-process-number-text{
+    position:relative!important;
+    top:-1px!important;
+    transform:none!important;
+    translate:none!important;
+  }
+  #stage .kive-price-group-title,
+  #stage .kive-price-note,
+  #stage .kive-price-number,
+  #stage .kive-result-label,
+  #stage .kive-result-price,
+  #stage .kive-result-row span,
+  #stage .kive-result-row strong,
+  #stage #kiveBaseName,
+  #stage #kiveExtraNames,
+  #stage #kiveBasePrice,
+  #stage #kiveExtraPrice,
+  #stage .kive-price-label,
+  #stage .kive-form .kive-label,
+  #stage .kive-form-purpose label span,
+  #stage .kive-copy-button{
+    transform:translateY(-1px)!important;
+  }
+  #stage .kive-price-label input{
+    transform:none!important;
+  }
+  /* 추가 색상 버튼과 색상칸, 목적 선택은 제외 */
   #stage .kive-add-color,
   #stage #kiveColors .kive-add-color,
   #stage .kive-purpose label,
