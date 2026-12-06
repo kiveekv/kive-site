@@ -6224,6 +6224,105 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+
+<style id="kive-user-request-final-pixel-adjustments-20261206">
+/* 모바일: 달력 범례의 '작업 가능' 글자만 2px 왼쪽 */
+@media (max-width:768px){
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white) .kive-guide-text{
+    position:relative!important;
+    left:-2px!important;
+  }
+
+  /* 모바일: '마감'과 '휴무' 글자만 1px 아래 */
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed) .kive-guide-text,
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off) .kive-guide-text{
+    position:relative!important;
+    top:1px!important;
+  }
+
+  /* 모바일: 작업 과정 숫자 5개만 1px 아래 */
+  #stage .kive-process-number-text{
+    position:relative!important;
+    top:1px!important;
+    transform:none!important;
+  }
+
+  /* 모바일: 사용 범위 표의 모든 셀 내용만 1px 위 */
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    padding-top:8px!important;
+    padding-bottom:7px!important;
+  }
+  #stage .kive-usage-table thead th{
+    padding-top:9px!important;
+    padding-bottom:8px!important;
+  }
+
+  /* 모바일: 견적 확인의 사용 목적 버튼 3개는 글자만 1px 위 */
+  #stage .kive-price-options .kive-purpose label span{
+    position:relative!important;
+    top:-1px!important;
+    transform:none!important;
+  }
+
+  /* 모바일: 기본 작업/추가 옵션 내부의 모든 구분선 제거 */
+  #stage .kive-price-options > .kive-price-group:nth-of-type(1),
+  #stage .kive-price-options > .kive-price-group:nth-of-type(2),
+  #stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row,
+  #stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row,
+  #stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note,
+  #stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note{
+    border:0!important;
+    border-top:0!important;
+    border-right:0!important;
+    border-bottom:0!important;
+    border-left:0!important;
+    box-shadow:none!important;
+    outline:0!important;
+  }
+}
+
+/* PC·모바일 공통: 기본 작업/추가 옵션 내부 구분선 제거
+   견적 카드 외곽 네모와 각 항목의 체크박스는 유지 */
+#stage .kive-price-options > .kive-price-group:nth-of-type(1),
+#stage .kive-price-options > .kive-price-group:nth-of-type(2),
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note{
+  border:0!important;
+  border-top:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  border-left:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) *,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) *{
+  border-bottom-color:transparent!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::after{
+  content:none!important;
+  display:none!important;
+}
+
+/* PC: 견적 확인의 체크박스 네모만 1px 위 */
+@media (min-width:769px){
+  #stage .kive-price-options input[type="checkbox"]{
+    position:relative!important;
+    top:-1px!important;
+  }
+}
+</style>
+
 </body>
 </html>
-
