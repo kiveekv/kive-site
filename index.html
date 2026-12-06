@@ -2128,15 +2128,15 @@ body.owner #stage{padding-bottom:140px}
 <div class="kive-calendar-guide" style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:15px; margin-top:15px; color:#796A70; font-size:11px;">
 <div class="kive-guide-item" style="display:flex; align-items:center; gap:6px;">
 <span class="kive-guide-white" style="width:10px; height:10px; box-sizing:border-box; border:1px solid #E8DDE1; border-radius:3px; background:#fff;"></span>
-                작업 가능
+                <span class="kive-guide-text">작업 가능</span>
             </div>
 <div class="kive-guide-item" style="display:flex; align-items:center; gap:6px;">
 <span class="kive-guide-off" style="width:10px; height:10px; box-sizing:border-box; border:1px solid #E1D6D9; border-radius:3px; background:#F3EEF0;"></span>
-                휴무
+                <span class="kive-guide-text">휴무</span>
             </div>
 <div class="kive-guide-item" style="display:flex; align-items:center; gap:6px;">
 <span class="kive-guide-closed" style="width:10px; height:10px; box-sizing:border-box; border:1px solid #D9BFC8; border-radius:3px; background:#F8EDEF;"></span>
-                마감
+                <span class="kive-guide-text">마감</span>
             </div>
 </div>
 </div>
@@ -2893,7 +2893,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     match.style.alignItems='center';
     var title=match.querySelector('.kive-logo-title');
     if(title){title.style.width='180px';title.style.maxWidth='calc(100vw - 32px)';title.style.whiteSpace='nowrap';title.style.textAlign='center';title.style.alignSelf='center';}
-    var logoImage=match.querySelector('img');if(logoImage){logoImage.style.width=(window.innerWidth<=768?'125px':'150px');logoImage.style.alignSelf='center';}
+    var logoImage=match.querySelector('img');if(logoImage){logoImage.style.width=(window.innerWidth<=768?'125px':'190px');logoImage.style.alignSelf='center';}
   }
   function render(data){
     var categories=(data.portfolioCategories&&data.portfolioCategories.length?data.portfolioCategories:defaultCategories);
@@ -3030,6 +3030,51 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       img.addEventListener('error',function(){img.remove();});
       panel.appendChild(img);
     });
+    /* 같은 이미지 파일이 URL/파일명만 달리해 여러 카테고리에 들어간 경우도 유튜브 패널을 우선해 한 번만 노출 */
+    function dedupeYoutubeImageContent(){
+      if(!youtubeCategory)return;
+      var youtubePanel=panels[String(youtubeCategory.id)];
+      if(!youtubePanel)return;
+      var youtubeImages=[].slice.call(youtubePanel.querySelectorAll('img.kive-portfolio-img'));
+      var otherImages=[].slice.call(root.querySelectorAll('.kive-portfolio-panel img.kive-portfolio-img'))
+        .filter(function(img){return img.parentNode!==youtubePanel;});
+      function fallbackKey(img){
+        var src=String(img.getAttribute('src')||img.src||'').split(/[?#]/)[0].toLowerCase();
+        var file=src.slice(src.lastIndexOf('/')+1);
+        return file?'file:'+file:'url:'+src;
+      }
+      function fingerprint(img){
+        return new Promise(function(resolve){
+          var src=img.currentSrc||img.src||img.getAttribute('src')||'';
+          if(!src){resolve(fallbackKey(img));return;}
+          fetch(src,{cache:'force-cache'}).then(function(r){
+            if(!r.ok)throw new Error('image fetch failed');
+            return r.arrayBuffer();
+          }).then(function(buf){
+            if(window.crypto&&crypto.subtle){
+              return crypto.subtle.digest('SHA-256',buf).then(function(hash){
+                return 'sha256:'+Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+              });
+            }
+            return fallbackKey(img);
+          }).then(resolve).catch(function(){resolve(fallbackKey(img));});
+        });
+      }
+      Promise.all(youtubeImages.map(function(img){return fingerprint(img);})).then(function(keys){
+        var owned=Object.create(null);
+        keys.forEach(function(k){if(k)owned[k]=true;});
+        /* URL/파일명 기준 fallback도 병행 */
+        youtubeImages.forEach(function(img){owned[fallbackKey(img)]=true;});
+        otherImages.forEach(function(img){
+          fingerprint(img).then(function(key){
+            if((key&&owned[key])||owned[fallbackKey(img)]){
+              img.remove();
+            }
+          });
+        });
+      });
+    }
+    dedupeYoutubeImageContent();
     sizeLogo();
   }
   function load(){
@@ -4964,6 +5009,98 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   #stage .kive-form .kive-add-color,
   #stage #kiveColors .kive-add-color{
     top:0!important;
+    translate:none!important;
+  }
+}
+</style>
+
+
+<style id="kive-second-pass-precision-20261206">
+/* PC 달력: 날짜 숫자만 기존보다 2px 아래로. 상태 슬롯 위치는 그대로 */
+@media(min-width:769px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    transform:translateY(2px)!important;
+  }
+}
+
+/* PC 로고: 이미지 자체를 확대하고 로고 영역도 함께 확장. 모바일 폭은 기존 유지 */
+@media(min-width:769px){
+  #stage .kive-logo-match{
+    width:220px!important;
+    max-width:90%!important;
+  }
+  #stage .kive-logo-match>img{
+    display:block!important;
+    width:190px!important;
+    max-width:100%!important;
+    height:auto!important;
+    align-self:center!important;
+  }
+  #stage .kive-logo-title{
+    width:190px!important;
+    max-width:100%!important;
+    align-self:center!important;
+  }
+  /* PC 포트폴리오 카테고리 글자만 0.5px 아래 */
+  #stage .kive-portfolio-tabs .kive-portfolio-tab-label{
+    top:-0.5px!important;
+  }
+  /* PC 작업 과정 숫자만 0.5px 아래 */
+  #stage .kive-process-number>.kive-process-number-text{
+    top:2.5px!important;
+  }
+}
+
+/* 모바일: 요청한 글자만 0.5px 위. 레이아웃·색상칸·버튼·화살표는 이동하지 않음 */
+@media(max-width:768px){
+  /* 범례 글자만 별도 이동 */
+  #stage .kive-calendar-guide .kive-guide-item .kive-guide-text{
+    display:inline-block!important;
+    transform:translateY(-0.5px)!important;
+  }
+
+  /* 작업 과정 숫자 글리프만 원 안에서 0.5px 위 */
+  #stage .kive-process-number>.kive-process-number-text{
+    position:relative!important;
+    top:1.5px!important;
+    transform:none!important;
+    translate:none!important;
+  }
+
+  /* 견적 항목 텍스트 */
+  #stage .kive-price-group-title,
+  #stage .kive-price-note,
+  #stage .kive-price-number,
+  #stage .kive-result-label,
+  #stage .kive-result-price,
+  #stage .kive-result-row span,
+  #stage .kive-result-row strong,
+  #stage #kiveBaseName,
+  #stage #kiveExtraNames,
+  #stage #kiveBasePrice,
+  #stage #kiveExtraPrice{
+    transform:translateY(-0.5px)!important;
+  }
+  #stage .kive-price-label{
+    transform:translateY(-0.5px)!important;
+  }
+  #stage .kive-price-label input{
+    transform:translateY(0.5px)!important;
+  }
+
+  /* 문의 양식의 문구만 */
+  #stage .kive-form .kive-label,
+  #stage .kive-form-purpose label span,
+  #stage .kive-copy-button{
+    transform:translateY(-0.5px)!important;
+  }
+  /* 추가 색상 버튼과 목적 선택 칩은 건드리지 않음 */
+  #stage .kive-add-color,
+  #stage #kiveColors .kive-add-color,
+  #stage .kive-purpose label,
+  #stage .kive-purpose label span,
+  #stage #kivePurposeText{
+    transform:none!important;
     translate:none!important;
   }
 }
