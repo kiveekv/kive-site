@@ -2893,7 +2893,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     match.style.alignItems='center';
     var title=match.querySelector('.kive-logo-title');
     if(title){title.style.width='180px';title.style.maxWidth='calc(100vw - 32px)';title.style.whiteSpace='nowrap';title.style.textAlign='center';title.style.alignSelf='center';}
-    var logoImage=match.querySelector('img');if(logoImage){logoImage.style.width=(window.innerWidth<=768?'125px':'140px');logoImage.style.alignSelf='center';}
+    var logoImage=match.querySelector('img');if(logoImage){logoImage.style.width=(window.innerWidth<=768?'125px':'150px');logoImage.style.alignSelf='center';}
   }
   function render(data){
     var categories=(data.portfolioCategories&&data.portfolioCategories.length?data.portfolioCategories:defaultCategories);
@@ -2963,29 +2963,46 @@ if(/[?&]h(=|&|$)/.test(location.search)){
           raw.push(v.id,v.label,v.name);
         }else raw.push(v);
       });
-      /* 채널 아트라는 파일/작품 정보가 명확하면 다른 카테고리 값보다 유튜브 전용 분류를 우선 */
-      var meta=normCategory(String(item.title||'')+' '+String(item.path||''));
-      var isYoutubeChannelArt=/채널아트|channelart|유튜브채널아트|youtubechannelart/.test(meta);
-      if(youtubeCategory&&isYoutubeChannelArt)return youtubeCategory;
+      /* 저장된 카테고리 값이 있으면 제목/파일명보다 우선하며, 먼저 일치하는 명시 분류를 사용 */
       for(var i=0;i<raw.length;i++){
         var value=normCategory(raw[i]);if(!value)continue;
-        var exact=categories.filter(function(c){return normCategory(c.id)===value||normCategory(c.label)===value;})[0];
+        var exact=categories.filter(function(c){
+          return normCategory(c.id)===value||normCategory(c.label)===value;
+        })[0];
         if(exact)return exact;
-        if(youtubeCategory&&/유튜브|youtube|채널아트|channelart/.test(value))return youtubeCategory;
       }
-      /* 예전 데이터는 제목/파일명에 채널 아트가 명시된 경우에만 유튜브 분류로 보정 */
+      /* 카테고리 값이 없는 구형 데이터만 제목/파일명으로 보조 판별 */
+      var meta=normCategory(String(item.title||'')+' '+String(item.path||''));
+      if(youtubeCategory&&/채널아트|channelart|유튜브채널아트|youtubechannelart/.test(meta))return youtubeCategory;
+      if(youtubeCategory&&raw.some(function(v){return /유튜브|youtube|채널.?아트|channel.?art/i.test(String(v||''));}))return youtubeCategory;
       return null;
     }
     function canonicalImagePath(path){
-      try{var u=new URL(String(path||''),document.baseURI);return (u.origin+u.pathname).toLowerCase();}
-      catch(e){return String(path||'').split(/[?#]/)[0].toLowerCase();}
+      try{
+        var u=new URL(String(path||''),document.baseURI);
+        return (u.origin+u.pathname).toLowerCase();
+      }catch(e){return String(path||'').split(/[?#]/)[0].toLowerCase();}
     }
-    /* 유튜브 전용 카테고리에 등록된 원본과 같은 이미지가 다른 분류에도 있으면 유튜브 쪽만 남김 */
+    function imageIdentityKeys(path){
+      var raw=String(path||'').trim(),keys=[];
+      if(!raw)return keys;
+      var canonical=canonicalImagePath(raw);
+      if(canonical)keys.push('url:'+canonical);
+      var pathname=raw.split(/[?#]/)[0],base=pathname.slice(pathname.lastIndexOf('/')+1);
+      try{base=decodeURIComponent(base);}catch(e){}
+      base=base.normalize?base.normalize('NFKC'):base;
+      base=base.toLowerCase().replace(/\s+/g,'');
+      if(base)keys.push('file:'+base);
+      return keys;
+    }
+    /* 유튜브 전용 작품의 URL·파일명 지문을 먼저 수집해 다른 패널에 같은 원본이 생성되지 않게 함 */
     var youtubePaths=Object.create(null);
     if(youtubeCategory){
       portfolioItems.forEach(function(entry){
-        var item=entry.item||{},cat=resolveItemCategory(item),key=canonicalImagePath(item.path);
-        if(cat&&String(cat.id)===String(youtubeCategory.id)&&key)youtubePaths[key]=true;
+        var item=entry.item||{},cat=resolveItemCategory(item);
+        if(cat&&String(cat.id)===String(youtubeCategory.id)){
+          imageIdentityKeys(item.path).forEach(function(key){youtubePaths[key]=true;});
+        }
       });
     }
     var imageLoadCounts=Object.create(null),seenImages=Object.create(null);
@@ -2994,8 +3011,10 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       if(!cat||!item.path)return;
       var itemCategory=String(cat.id),panel=panels[itemCategory];
       if(!panel)return;
-      var key=canonicalImagePath(item.path);
-      if(key&&youtubePaths[key]&&(!youtubeCategory||itemCategory!==String(youtubeCategory.id)))return;
+      var identityKeys=imageIdentityKeys(item.path);
+      var key=identityKeys[0]||canonicalImagePath(item.path);
+      if(itemCategory!==String(youtubeCategory&&youtubeCategory.id||'') &&
+         identityKeys.some(function(identity){return !!youtubePaths[identity];}))return;
       var uniqueKey=itemCategory+'|'+key;
       if(seenImages[uniqueKey])return;
       seenImages[uniqueKey]=true;
@@ -3122,16 +3141,18 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       cell.style.cssText='text-align:left;min-width:0;width:100%;aspect-ratio:1 / 1;max-height:76px;min-height:0;box-sizing:border-box;position:relative;padding:6px;border-radius:12px;border:1px solid '+(cfg?cfg.border:'#E8DDE1')+';background:'+(cfg?cfg.bg:'#fff')+';';
       var num=document.createElement('div');
       num.className='kive-day-num';
-      num.style.cssText='text-align:left;color:#41373A;font-size:12px;font-weight:800;line-height:1.15;';
-      num.textContent=d;cell.appendChild(num);
-      if(cfg){
-        cell.setAttribute('data-kive-status',st);
-        var tag=document.createElement('div');
-        tag.className='kive-schedule-status-label';
-        tag.style.color=cfg.color;
-        tag.textContent=cfg.label;
-        cell.appendChild(tag);
-      }
+      num.textContent=d;
+      cell.appendChild(num);
+
+      /* 날짜와 상태를 항상 별도 슬롯으로 생성: 상태가 없는 날도 동일한 높이를 유지 */
+      if(cfg)cell.setAttribute('data-kive-status',st);
+      var tag=document.createElement('div');
+      tag.className='kive-schedule-status-label';
+      tag.textContent=cfg?cfg.label:'';
+      tag.setAttribute('aria-hidden',cfg?'false':'true');
+      if(!cfg)tag.setAttribute('data-empty','true');
+      if(cfg)tag.style.color=cfg.color;
+      cell.appendChild(tag);
       grid.appendChild(cell);
     }
     slide.appendChild(grid);
@@ -4787,6 +4808,164 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
   /* 포트폴리오: 카테고리 버튼 위치/크기는 그대로, 글자만 1px 위 */
   #stage .kive-portfolio-tab-label{top:-1px!important}
+}
+</style>
+
+
+<style id="kive-structural-final-fix-20261206">
+/* 달력: 셀을 날짜 슬롯 + 상태 슬롯의 2행 구조로 통일 */
+#stage .kive-calendar-grid .kive-day:not(.kive-empty){
+  position:relative!important;
+  display:grid!important;
+  grid-template-rows:18px 18px!important;
+  grid-auto-rows:18px!important;
+  align-content:start!important;
+  justify-items:stretch!important;
+  align-items:start!important;
+  justify-content:stretch!important;
+  gap:4px!important;
+  padding:8px 3px 4px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-day-num{
+  position:static!important;
+  inset:auto!important;
+  display:block!important;
+  grid-row:1!important;
+  width:100%!important;
+  height:18px!important;
+  min-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:start!important;
+  justify-self:stretch!important;
+  transform:none!important;
+  translate:none!important;
+  font-size:15px!important;
+  line-height:18px!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-schedule-status-label{
+  position:static!important;
+  inset:auto!important;
+  display:flex!important;
+  grid-row:2!important;
+  width:100%!important;
+  height:18px!important;
+  min-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:start!important;
+  justify-self:stretch!important;
+  transform:none!important;
+  translate:none!important;
+  font-size:13px!important;
+  line-height:18px!important;
+  font-weight:700!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+#stage .kive-calendar-grid .kive-day .kive-schedule-status-label[data-empty="true"]{
+  visibility:hidden!important;
+}
+
+/* PC 로고만 확대: 주변 문구와 컨테이너 배치는 유지 */
+@media(min-width:769px){
+  #stage .kive-logo-match>img{
+    width:150px!important;
+    max-width:100%!important;
+  }
+}
+
+/* 모바일: 날짜/상태 슬롯은 좁은 셀 안에서도 독립적으로 유지 */
+@media(max-width:768px){
+  #stage .kive-calendar-grid{
+    grid-auto-rows:clamp(40px,11.5vw,48px)!important;
+    row-gap:5px!important;
+    align-items:stretch!important;
+  }
+  #stage .kive-calendar-grid .kive-day:not(.kive-empty){
+    grid-template-rows:14px 12px!important;
+    grid-auto-rows:14px!important;
+    gap:3px!important;
+    padding:4px 2px 2px!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+  }
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    grid-row:1!important;
+    height:14px!important;
+    min-height:14px!important;
+    font-size:12px!important;
+    line-height:14px!important;
+  }
+  #stage .kive-calendar-grid .kive-day .kive-schedule-status-label{
+    grid-row:2!important;
+    height:12px!important;
+    min-height:12px!important;
+    font-size:9px!important;
+    line-height:12px!important;
+  }
+
+  /* 범례: 색상칸은 고정하고 텍스트만 0.5px 위 */
+  #stage .kive-calendar-guide .kive-guide-item>span:not(:first-child){
+    position:relative!important;
+    top:-0.5px!important;
+    translate:none!important;
+  }
+
+  /* 작업 과정: 숫자만 0.5px 위. 원과 카드 위치는 유지 */
+  #stage .kive-process-number,
+  #stage .kive-process-number-text{
+    position:relative!important;
+    top:-0.5px!important;
+    translate:none!important;
+  }
+
+  /* 견적: 기본 작업/추가 옵션/결과 텍스트만 이동. 체크박스와 색상 추가는 제외 */
+  #stage .kive-price-group-title,
+  #stage .kive-price-label,
+  #stage .kive-price-label small,
+  #stage .kive-price-note,
+  #stage .kive-price-number,
+  #stage .kive-result-label,
+  #stage .kive-result-price,
+  #stage .kive-result-row span,
+  #stage .kive-result-row strong,
+  #stage #kiveBaseName,
+  #stage #kiveExtraNames,
+  #stage #kiveBasePrice,
+  #stage #kiveExtraPrice{
+    position:relative!important;
+    top:-0.5px!important;
+    translate:none!important;
+  }
+  #stage .kive-price-label input{
+    top:0!important;
+    translate:none!important;
+  }
+
+  /* 문의 양식 글자만 이동. + 추가 색상 버튼은 명시적으로 제외 */
+  #stage .kive-form .kive-label,
+  #stage .kive-form-purpose label span,
+  #stage .kive-copy-button{
+    position:relative!important;
+    top:-0.5px!important;
+    translate:none!important;
+  }
+  #stage .kive-form .kive-add-color,
+  #stage #kiveColors .kive-add-color{
+    top:0!important;
+    translate:none!important;
+  }
 }
 </style>
 
