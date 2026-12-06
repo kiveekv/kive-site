@@ -2170,35 +2170,35 @@ body.owner #stage{padding-bottom:140px}
 </style>
 
 
-<style id="kive-mobile-repair-20261206">
-/* 치지직 배너: 설명 문구를 체크박스 라벨의 실제 글자 시작선에 맞춤 */
+<style id="kive-actual-mobile-layout-fix-20261206">
+/* 치지직 배너의 '기본 4개' 설명은 체크박스가 아니라 항목명 시작선에 맞춘다. */
 #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
   padding-left:26px!important;
-  padding-right:0!important;
   margin-left:0!important;
-  text-align:left!important;
   text-indent:0!important;
+  text-align:left!important;
 }
 #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note .kive-price-note-text{
-  display:inline-block!important;
+  display:inline!important;
   margin:0!important;
   padding:0!important;
   text-indent:0!important;
 }
 
+/* 공지사항 화살표: 기존 모양과 회전은 유지하고 기준 위치만 아래로 1px */
+#stage .kive-notice summary .kive-summary-arrow{
+  top:calc(50% + 1px)!important;
+}
+
 @media(max-width:768px){
-  /* PC와 같은 한 줄 정렬 구조를 유지하고, 긴 '작업 가능' 뒤 간격만 확보 */
+  /* 모바일 범례: 한 줄 오른쪽 정렬, 작업 가능-마감-휴무 순서 */
   #stage .kive-calendar-guide{
     display:flex!important;
     flex-direction:row!important;
     flex-wrap:nowrap!important;
     justify-content:flex-end!important;
     align-items:center!important;
-    column-gap:12px!important;
-    row-gap:0!important;
+    gap:10px!important;
     width:100%!important;
     white-space:nowrap!important;
     overflow:visible!important;
@@ -2213,11 +2213,9 @@ body.owner #stage{padding-bottom:140px}
     gap:5px!important;
     margin:0!important;
     padding:0!important;
-    position:static!important;
-    transform:none!important;
-    translate:none!important;
     white-space:nowrap!important;
-    line-height:1.25!important;
+    font-size:10px!important;
+    line-height:1.2!important;
   }
   #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
   #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
@@ -2230,78 +2228,39 @@ body.owner #stage{padding-bottom:140px}
     height:10px!important;
     min-height:10px!important;
     margin:0!important;
-    position:static!important;
-    transform:none!important;
-    translate:none!important;
   }
   #stage .kive-calendar-guide .kive-guide-text{
     display:inline!important;
     margin:0!important;
     padding:0!important;
-    position:static!important;
     white-space:nowrap!important;
-    transform:none!important;
-    translate:none!important;
   }
 
-  /* 모바일 체크박스(16px)+라벨 간격(9px)에 맞춰 '기본 4개' 시작점 정렬 */
-  #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
-    padding-left:25px!important;
-  }
-
-  /* PC의 견적표 행 구조·선·체크박스 위치는 유지하고 텍스트만 1px 위로 */
-  #stage .kive-price-group-title,
-  #stage .kive-price-label-text,
-  #stage .kive-price-number,
-  #stage .kive-price-note-text,
-  #stage .kive-result-label,
-  #stage .kive-result-price{
-    position:relative!important;
-    top:-1px!important;
-  }
-}
-</style>
-
-
-<style id="mobile-price-layout-reset">
-/* 모바일 견적 확인: PC와 같은 내부 구조/정렬을 유지하고 바깥 폭만 화면에 맞춤 */
-@media (max-width:768px){
-  #stage .kive-price-wrap{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    width:100%!important;
-    gap:18px!important;
-    align-items:start!important;
-  }
+  /* 견적 확인: PC의 동일한 행 구조/정렬을 유지하고 카드 폭에 맞춰 줄인다. */
   #stage .kive-price-options{
     display:block!important;
     width:100%!important;
-    min-width:0!important;
     box-sizing:border-box!important;
-    padding:26px 30px!important;
+    padding:22px 30px!important;
   }
   #stage .kive-price-options .kive-price-group{
     display:block!important;
     width:100%!important;
+    box-sizing:border-box!important;
     margin:0 0 22px!important;
     padding:0!important;
     border:0!important;
     box-shadow:none!important;
-    outline:0!important;
   }
   #stage .kive-price-options .kive-price-group:last-child{
     margin-bottom:0!important;
-    padding-bottom:0!important;
   }
   #stage .kive-price-options .kive-price-group-title{
     display:block!important;
     margin:0 0 9px!important;
     padding:0!important;
-    font-size:16px!important;
+    font-size:15px!important;
     line-height:1.45!important;
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
   }
   #stage .kive-price-options .kive-price-row,
   #stage .kive-price-options .kive-price-row.has-note{
@@ -2309,106 +2268,109 @@ body.owner #stage{padding-bottom:140px}
     flex-direction:row!important;
     align-items:center!important;
     justify-content:space-between!important;
-    flex-wrap:nowrap!important;
     gap:12px!important;
     width:100%!important;
-    min-width:0!important;
-    min-height:46px!important;
+    min-height:47px!important;
     height:auto!important;
     margin:0!important;
-    padding:10px 0!important;
+    padding:11px 0!important;
     box-sizing:border-box!important;
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
     border:0!important;
-    border-bottom:1px solid #E8DDE1!important;
-  }
-  #stage .kive-price-options .kive-price-row.has-note{
-    padding-bottom:6px!important;
-    border-bottom:0!important;
+    border-bottom:1px solid #eadde1!important;
+    transform:none!important;
   }
   #stage .kive-price-options .kive-price-label{
     display:flex!important;
     flex:1 1 auto!important;
+    flex-direction:row!important;
     align-items:center!important;
     gap:9px!important;
     min-width:0!important;
-    font-size:14px!important;
+    margin:0!important;
+    padding:0!important;
+    font-size:13px!important;
     line-height:1.45!important;
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
+    white-space:normal!important;
   }
-  #stage .kive-price-options .kive-price-label input[type="checkbox"],
-  #stage .kive-price-options .kive-price-label input[type="radio"]{
+  #stage .kive-price-options .kive-price-label input{
     display:inline-block!important;
     flex:0 0 17px!important;
     width:17px!important;
     min-width:17px!important;
     height:17px!important;
     margin:0!important;
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
   }
   #stage .kive-price-options .kive-price-label-text{
     display:inline!important;
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
   }
   #stage .kive-price-options .kive-price-number{
     display:inline-block!important;
     flex:0 0 auto!important;
     margin:0!important;
-    font-size:14px!important;
+    padding:0!important;
+    font-size:13px!important;
     line-height:1.4!important;
     white-space:nowrap!important;
-    position:static!important;
-    top:auto!important;
     transform:none!important;
   }
   #stage .kive-price-options .kive-price-note{
     display:block!important;
+    position:static!important;
     width:100%!important;
     box-sizing:border-box!important;
-    margin:0 0 7px!important;
-    padding:0 0 10px 26px!important;
+    margin:0!important;
+    padding:2px 0 9px 26px!important;
     border:0!important;
-    border-bottom:1px solid #E8DDE1!important;
-    font-size:11px!important;
-    line-height:1.5!important;
+    border-bottom:1px solid #eadde1!important;
     text-align:left!important;
-    position:static!important;
-    top:auto!important;
+    font-size:10px!important;
+    line-height:1.5!important;
     transform:none!important;
   }
-  #stage .kive-price-options .kive-price-note-text{
+  #stage .kive-price-options .kive-price-note .kive-price-note-text{
     display:inline!important;
     margin:0!important;
     padding:0!important;
     text-indent:0!important;
   }
-  #stage .kive-price-options .kive-price-row::before,
-  #stage .kive-price-options .kive-price-row::after,
-  #stage .kive-price-options .kive-price-note::before,
-  #stage .kive-price-options .kive-price-note::after,
-  #stage .kive-price-options .kive-price-group::before,
-  #stage .kive-price-options .kive-price-group::after,
-  #stage .kive-price-options .kive-price-group-title::before,
-  #stage .kive-price-options .kive-price-group-title::after{
-    content:none!important;
-    display:none!important;
-  }
-  /* 공지사항 화살표 모양과 회전은 유지하고 위치만 1px 아래 */
-  #stage .kive-notice summary .kive-summary-arrow{
-    position:relative!important;
-    top:1px!important;
+  /* 목적 선택 영역은 기존 가로 배치/간격을 유지 */
+  #stage .kive-price-options .kive-price-purpose,
+  #stage .kive-price-options .kive-purpose{
+    max-width:100%!important;
   }
 }
 </style>
 
+<style id="targeted-mobile-price-alignment-fix">
+/* 치지직 배너 설명을 항목명 텍스트 시작선에 정렬 */
+#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note {
+  box-sizing:border-box!important; padding-left:26px!important; padding-right:0!important;
+  margin-left:0!important; text-indent:0!important; text-align:left!important;
+  border-bottom:0!important; margin-bottom:0!important;
+}
+#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note .kive-price-note-text {
+  display:inline!important; margin:0!important; padding:0!important; text-indent:0!important;
+}
+/* 추가 옵션 바로 위에 생기는 중복/두꺼운 구분선 제거 */
+#stage .kive-price-options > .kive-price-group:first-child > .kive-price-note:last-child {
+  border:0!important; box-shadow:none!important; padding-bottom:0!important; margin-bottom:0!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-child(2) {
+  border:0!important; outline:0!important; box-shadow:none!important;
+}
+@media(max-width:768px){
+  #stage .kive-calendar-guide {display:flex!important; flex-flow:row nowrap!important; justify-content:flex-end!important; align-items:center!important; gap:8px!important; width:100%!important; white-space:nowrap!important;}
+  #stage .kive-calendar-guide .kive-guide-item {display:inline-flex!important; flex:0 0 auto!important; flex-direction:row!important; align-items:center!important; gap:4px!important; margin:0!important; padding:0!important; white-space:nowrap!important;}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important; margin-right:3px!important;}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important;}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important;}
+  #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note {padding-left:26px!important; border-bottom:0!important; margin-bottom:0!important;}
+  #stage .kive-price-options > .kive-price-group:first-child {margin-bottom:20px!important;}
+}
+</style>
 </head>
 <body>
 <div id="stage"></div>
@@ -5925,58 +5887,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
-
-<style id="kive-final-user-fixes-20261206">
-/* 치지직 배너: '기본 4개'를 체크박스가 아닌 항목명 시작선에 맞춤 */
-#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  margin-left:0!important;
-  padding-left:26px!important;
-  text-align:left!important;
-  text-indent:0!important;
-}
-#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note .kive-price-note-text{
-  display:inline!important; margin:0!important; padding:0!important; text-indent:0!important;
-}
-
-/* 공지사항 화살표 네 개만 아래로 1px. 회전/모양/좌우 위치는 유지 */
-#stage .kive-notice summary .kive-summary-arrow{
-  translate:0 1px!important;
-}
-
-@media(max-width:768px){
-  /* 모바일 범례: 한 줄, 오른쪽 정렬. 순서는 작업 가능 → 마감 → 휴무 */
-  #stage .kive-calendar-guide{
-    display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
-    justify-content:flex-end!important; align-items:center!important;
-    gap:8px!important; width:100%!important; box-sizing:border-box!important;
-    padding:0!important; white-space:nowrap!important; overflow:visible!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-item{
-    display:inline-flex!important; flex:0 0 auto!important; flex-direction:row!important;
-    align-items:center!important; justify-content:flex-start!important;
-    gap:4px!important; margin:0!important; padding:0!important;
-    position:static!important; transform:none!important; translate:none!important;
-    white-space:nowrap!important; font-size:10px!important; line-height:1.2!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important}
-  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
-    display:inline-block!important; flex:0 0 10px!important;
-    width:10px!important; min-width:10px!important; height:10px!important; min-height:10px!important;
-    margin:0!important; position:static!important; transform:none!important; translate:none!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-text{
-    display:inline!important; margin:0!important; padding:0!important;
-    position:static!important; transform:none!important; translate:none!important;
-    white-space:nowrap!important;
-  }
-}
-</style>
-
 </body>
 </html>
 
@@ -6126,117 +6036,3 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 </style>
 
 
-<style id="kive-final-exact-mobile-layout-20261206">
-/* PC·모바일 공통: 치지직 배너 세부사항을 해당 체크박스 행의 왼쪽 시작점에 정렬 */
-#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
-  padding-left:0!important;
-  margin-left:0!important;
-  text-indent:0!important;
-}
-#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note .kive-price-note-text{
-  display:inline-block!important;
-  margin-left:0!important;
-  padding-left:0!important;
-  text-indent:0!important;
-}
-
-@media(max-width:768px){
-  /* 달력 범례: 반드시 한 줄, 순서는 작업 가능 → 마감 → 휴무, 항목 사이 간격만 확보 */
-  #stage .kive-calendar-guide{
-    display:flex!important;
-    flex-direction:row!important;
-    flex-wrap:nowrap!important;
-    justify-content:flex-end!important;
-    align-items:center!important;
-    gap:14px!important;
-    width:100%!important;
-    white-space:nowrap!important;
-    overflow:visible!important;
-    box-sizing:border-box!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-item{
-    display:inline-flex!important;
-    flex:0 0 auto!important;
-    flex-direction:row!important;
-    align-items:center!important;
-    justify-content:flex-start!important;
-    gap:5px!important;
-    margin:0!important;
-    padding:0!important;
-    position:static!important;
-    transform:none!important;
-    translate:none!important;
-    white-space:nowrap!important;
-    font-size:10px!important;
-    line-height:1.2!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important}
-  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
-    display:inline-block!important;
-    position:static!important;
-    flex:0 0 10px!important;
-    width:10px!important;
-    min-width:10px!important;
-    height:10px!important;
-    min-height:10px!important;
-    margin:0!important;
-    transform:none!important;
-    translate:none!important;
-  }
-  #stage .kive-calendar-guide .kive-guide-text{
-    display:inline!important;
-    position:static!important;
-    margin:0!important;
-    padding:0!important;
-    white-space:nowrap!important;
-    transform:none!important;
-    translate:none!important;
-  }
-
-  /* 작업 과정: 숫자 span만 1px 아래. 부모 원/영역은 이동시키지 않음 */
-  #stage .kive-process-number > .kive-process-number-text{
-    display:inline-block!important;
-    position:relative!important;
-    top:1px!important;
-    transform:none!important;
-    translate:none!important;
-  }
-
-  /* 견적 확인: 추가 옵션 위의 별도 그룹 구분선만 제거.
-     개별 항목의 선과 세부사항 아래 선은 유지 */
-  #stage .kive-price-options > .kive-price-group:first-child{
-    border:0!important;
-    border-bottom:0!important;
-    box-shadow:none!important;
-    outline:0!important;
-    padding-bottom:0!important;
-    margin-bottom:0!important;
-  }
-  #stage .kive-price-options > .kive-price-group:first-child::before,
-  #stage .kive-price-options > .kive-price-group:first-child::after,
-  #stage .kive-price-options > .kive-price-group:nth-child(2)::before,
-  #stage .kive-price-options > .kive-price-group:nth-child(2)::after{
-    content:none!important;
-    display:none!important;
-    border:0!important;
-    box-shadow:none!important;
-  }
-  #stage .kive-price-options > .kive-price-group:nth-child(2){
-    border:0!important;
-    border-top:0!important;
-    box-shadow:none!important;
-    outline:0!important;
-    margin-top:0!important;
-    padding-top:0!important;
-  }
-  #stage .kive-price-options > .kive-price-group:nth-child(2) > .kive-price-group-title{
-    border:0!important;
-    border-top:0!important;
-    box-shadow:none!important;
-    margin-top:0!important;
-    padding-top:0!important;
-  }
-}
-</style>
