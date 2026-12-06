@@ -3063,9 +3063,25 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       /* 처음 보이는 카테고리도 첫 두 장만 우선 로드하고 나머지는 브라우저 지연 로딩 */
       img.loading=(isActive&&imageIndex<2)?'eager':'lazy';img.decoding='async';
       if(isActive&&imageIndex===0)img.fetchPriority='high';
-      img.draggable=false;img.src=item.path;img.style.cssText=imageStyle;
-      setPortfolioRatio(img,portfolioRatio(cat));
+      img.draggable=false;
+      img.style.cssText=imageStyle;
+      img.addEventListener('load',function(){
+        if(!youtubeCategory || !img.naturalWidth || !img.naturalHeight)return;
+        var sourceRatio=img.naturalWidth/img.naturalHeight;
+        /* 치지직 배너(약 3.56:1)는 제외. 배너 카테고리에 잘못 들어간 16:9 채널 아트와 초광폭 채널 아트를 자동 분리 */
+        var cameFromChzzkBanner=String(cat&&cat.id||'')==='banner' && sourceRatio>=1.6 && sourceRatio<=1.95;
+        if(sourceRatio>=4.8 || cameFromChzzkBanner){
+          var youtubePanel=panels[String(youtubeCategory.id)];
+          if(youtubePanel && img.parentNode!==youtubePanel){
+            img.setAttribute('data-kive-category-id',String(youtubeCategory.id));
+            setPortfolioRatio(img,portfolioRatio(youtubeCategory));
+            youtubePanel.appendChild(img);
+          }
+        }
+      });
       img.addEventListener('error',function(){img.remove();});
+      img.src=item.path;
+      setPortfolioRatio(img,portfolioRatio(cat));
       panel.appendChild(img);
     });
     sizeLogo();
@@ -5165,6 +5181,78 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     transform:none!important;
     translate:none!important;
   }
+}
+</style>
+
+
+<style id="kive-precision-request-20261206-final">
+/* PC: 달력 날짜 숫자만 기존보다 추가 2px 아래 */
+@media(min-width:769px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{transform:translateY(9px)!important;}
+}
+@media(max-width:768px){
+  /* 모바일 날짜는 현재 위치에서 2px 아래 */
+  #stage .kive-calendar-grid .kive-day .kive-day-num{top:6px!important;}
+
+  /* 범례는 기존의 가로 정렬/크기/좌표로 원복. 색상 네모와 문구 모두 이동 금지 */
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:center!important;gap:5px!important;position:static!important;top:auto!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
+    position:static!important;top:auto!important;transform:none!important;translate:none!important;
+    flex:0 0 12px!important;width:12px!important;height:12px!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item .kive-guide-text,
+  #stage .kive-calendar-guide .kive-guide-item>span:not(:first-child){
+    display:inline!important;position:static!important;top:auto!important;
+    transform:none!important;translate:none!important;margin:0!important;
+  }
+
+  /* 작업 과정: 숫자 글자만 1px 아래. 원/카드/화살표는 그대로 */
+  #stage .kive-process-number>.kive-process-number-text{
+    position:relative!important;top:0!important;transform:translateY(1px)!important;translate:none!important;
+  }
+
+  /* 공지 세부 제목 옆 화살표만 1px 아래 */
+  #stage .kive-notice summary .kive-summary-arrow{
+    top:calc(50% + 1px)!important;
+  }
+
+  /* 견적 확인: 선과 행 배치는 원래대로. 텍스트만 0.5px 위 */
+  #stage .kive-price-row,
+  #stage .kive-price-row::before,
+  #stage .kive-price-row::after{
+    transform:none!important;translate:none!important;top:auto!important;
+  }
+  #stage .kive-price-row{border-bottom-color:#eadde1!important;}
+  #stage .kive-price-row>*:not(input),
+  #stage .kive-price-group-title,
+  #stage .kive-price-label,
+  #stage .kive-price-label small,
+  #stage .kive-price-note,
+  #stage .kive-price-number,
+  #stage .kive-result-label,
+  #stage .kive-result-price,
+  #stage .kive-result-row span,
+  #stage .kive-result-row strong,
+  #stage #kiveBaseName,
+  #stage #kiveExtraNames,
+  #stage #kiveBasePrice,
+  #stage #kiveExtraPrice{
+    position:relative!important;top:-0.5px!important;
+    transform:none!important;translate:none!important;
+  }
+  #stage .kive-price-label input{position:static!important;top:auto!important;transform:none!important;}
+
+  /* 문의 양식 문구만 0.5px 위 */
+  #stage .kive-form .kive-label,
+  #stage .kive-form-purpose label span,
+  #stage .kive-copy-button{
+    position:relative!important;top:-0.5px!important;transform:none!important;translate:none!important;
+  }
+  #stage .kive-form .kive-add-color,
+  #stage #kiveColors .kive-add-color{position:static!important;top:auto!important;transform:none!important;translate:none!important;}
 }
 </style>
 
