@@ -5515,5 +5515,65 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 }
 </style>
+
+<style id="kive-only-user-adjustments-20261206">
+/* 공통: 견적 세부사항 문구를 1px 위로. 치지직 배너 아래 '기본 4개'의 과한 들여쓰기만 정리 */
+#stage .kive-price-options .kive-price-note{position:relative!important;top:-1px!important}
+#stage .kive-price-options > .kive-price-group:first-of-type > .kive-price-note{padding-left:25px!important}
+
+/* 추가 옵션 제목 바로 위에 남아 있는 그룹 구분선 제거 */
+#stage .kive-price-options > .kive-price-group:nth-of-type(2){
+  border-top:0!important; outline:0!important; box-shadow:none!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > .kive-price-group-title::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > .kive-price-group-title::after{
+  content:none!important;display:none!important;border:0!important;box-shadow:none!important;
+}
+
+@media(max-width:768px){
+  /* 범례: '작업 가능' 뒤 간격을 '마감' 뒤와 맞추고, 휴무 뒤 여백 추가 */
+  #stage .kive-calendar-guide{
+    display:flex!important;flex-flow:row nowrap!important;justify-content:flex-end!important;
+    align-items:center!important;gap:7px!important;width:100%!important;
+    white-space:nowrap!important;overflow:visible!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+    justify-content:flex-start!important;gap:4px!important;margin:0!important;
+    padding:0!important;white-space:nowrap!important;position:static!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){
+    margin-right:2px!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){
+    padding-right:7px!important;
+  }
+
+  /* 작업 과정 숫자만 1px 아래 */
+  #stage .kive-process-number-text{position:relative!important;top:1px!important;}
+
+  /* 다섯 개의 한 줄 옵션은 네모칸과 문구를 함께 1px 아래 */
+  #stage .kive-price-options label.kive-price-row:has(input[name="kive-base"][value="30000"]),
+  #stage .kive-price-options label.kive-price-row:has(input[name="kive-base"][value="40000"]),
+  #stage .kive-price-options label.kive-price-row:has(input.kive-extra[value="5000"]),
+  #stage .kive-price-options label.kive-price-row:has(input.kive-extra[value="10000"]),
+  #stage .kive-price-options label.kive-price-row:has(input.kive-extra[value="30000"]){
+    position:relative!important;top:1px!important;
+  }
+
+  /* 문의 양식 입력칸 안의 안내 문구만 1px 위: 복사 버튼은 제외 */
+  #stage .kive-form .kive-input,
+  #stage .kive-form .kive-longinput,
+  #stage .kive-form textarea,
+  #stage .kive-form input:not([type="checkbox"]):not([type="radio"]){
+    padding-top:11px!important;
+  }
+  /* 사용 목적 세 버튼만 1px 아래 */
+  #stage .kive-form-purpose > label > span{position:relative!important;top:1px!important;}
+}
+</style>
+
 </body>
 </html>
