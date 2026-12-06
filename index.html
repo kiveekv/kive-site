@@ -5318,5 +5318,202 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+<style id="kive-exact-request-20261206-final">
+/* 요청한 항목만 조정. 작업 과정/포트폴리오 레이아웃/이미지 크기는 임의 변경하지 않음 */
+
+/* 달력 날짜: PC와 모바일 모두 추가 1px 아래 */
+#stage .kive-calendar-grid .kive-day .kive-day-num{
+  translate: 0 1px !important;
+}
+
+/* PC 문의 양식 사용 목적 글씨만 1px 아래 */
+@media (min-width:769px){
+  #stage .kive-form-purpose .kive-form-purpose-text{
+    position:relative !important;
+    top:1px !important;
+  }
+  /* PC 포트폴리오 카테고리 글씨 1px 아래 */
+  #stage .kive-portfolio-tab{
+    position:relative !important;
+    top:1px !important;
+  }
+}
+
+@media (max-width:768px){
+  /* 범례: 한 줄로 억지 고정하지 않고, 깨지거나 겹치지 않도록 자연 줄바꿈 */
+  #stage .kive-calendar-guide{
+    display:flex !important;
+    flex-flow:row wrap !important;
+    justify-content:flex-end !important;
+    align-items:center !important;
+    column-gap:10px !important;
+    row-gap:5px !important;
+    width:100% !important;
+    white-space:normal !important;
+    overflow:visible !important;
+    line-height:1.35 !important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex !important;
+    flex:0 0 auto !important;
+    align-items:center !important;
+    gap:5px !important;
+    margin:0 !important;
+    padding:0 !important;
+    position:static !important;
+    transform:none !important;
+    white-space:nowrap !important;
+    line-height:1.35 !important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
+    position:static !important;
+    transform:none !important;
+    flex:0 0 11px !important;
+    width:11px !important;
+    height:11px !important;
+    min-width:11px !important;
+    min-height:11px !important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    position:static !important;
+    transform:none !important;
+    translate:none !important;
+    white-space:nowrap !important;
+  }
+
+  /* 작업 과정 숫자만 1px 아래 */
+  #stage .kive-process-number-text{
+    position:relative !important;
+    top:1px !important;
+  }
+
+  /* 견적 확인: 기존 중복 가상선/그룹선을 모두 끄고, 실제 세부사항 밑의 선만 한 줄 사용 */
+  #stage .kive-price-options .kive-price-group,
+  #stage .kive-price-options .kive-price-row,
+  #stage .kive-price-options .kive-price-note{
+    box-shadow:none !important;
+  }
+  #stage .kive-price-options .kive-price-group::before,
+  #stage .kive-price-options .kive-price-group::after,
+  #stage .kive-price-options .kive-price-row::before,
+  #stage .kive-price-options .kive-price-row::after,
+  #stage .kive-price-options .kive-price-note::before,
+  #stage .kive-price-options .kive-price-note::after{
+    content:none !important;
+    display:none !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  #stage .kive-price-options .kive-price-group{
+    border:0 !important;
+    border-bottom:0 !important;
+  }
+  #stage .kive-price-options .kive-price-row{
+    border-bottom:0 !important;
+  }
+  #stage .kive-price-options .kive-price-note{
+    border:0 !important;
+    border-bottom:1px solid #eadde1 !important;
+    margin:0 !important;
+    padding-bottom:10px !important;
+    box-sizing:border-box !important;
+  }
+
+  /* 문의 양식: 사용 목적/복사하기를 제외한 문구만 1px 위 */
+  #stage .kive-form .kive-label{
+    position:relative !important;
+    top:-1px !important;
+  }
+  #stage .kive-form-purpose .kive-form-purpose-text{
+    top:0 !important;
+    translate:none !important;
+  }
+  #stage .kive-copy-button .kive-copy-button-text{
+    position:relative !important;
+    top:0 !important;
+    translate:none !important;
+  }
+}
+</style>
+
+
+<style id="kive-final-user-fixes-20261206">
+/* 사용 목적 버튼: 세 칸 균등 분할, 내부 글자 span과 버튼 외곽 span을 분리해 형태 복구 */
+#stage .kive-form-purpose{
+  display:flex!important; flex-wrap:nowrap!important; align-items:stretch!important;
+  justify-content:space-between!important; gap:8px!important; width:100%!important;
+}
+#stage .kive-form-purpose > label{
+  display:flex!important; flex:1 1 0!important; min-width:0!important;
+  align-items:stretch!important; justify-content:center!important; margin:0!important;
+}
+#stage .kive-form-purpose > label > span{
+  display:flex!important; flex:1 1 auto!important; width:100%!important;
+  min-width:0!important; height:38px!important; min-height:38px!important;
+  box-sizing:border-box!important; align-items:center!important; justify-content:center!important;
+  padding:0 6px!important; border:1px solid #E8DDE1!important;
+  border-radius:999px!important; background:#fff!important;
+  line-height:1.2!important; text-align:center!important; white-space:nowrap!important;
+  position:relative!important; top:0!important;
+}
+#stage .kive-form-purpose > label > span > .kive-form-purpose-text{
+  display:inline!important; width:auto!important; height:auto!important; min-height:0!important;
+  padding:0!important; border:0!important; border-radius:0!important; background:transparent!important;
+  line-height:1.2!important; position:static!important; top:auto!important;
+}
+#stage .kive-form-purpose input:checked + span{
+  background:#c45c77!important; border-color:#c45c77!important; color:#fff!important;
+  box-shadow:0 2px 10px rgba(196,92,119,.2)!important;
+}
+@media(max-width:768px){
+  #stage .kive-form-purpose{gap:7px!important}
+  #stage .kive-form-purpose > label > span{height:38px!important;min-height:38px!important;padding:0 4px!important;font-size:12px!important}
+}
+
+/* 모바일 견적 설명과 해당 설명 아래 구분선을 함께 2px 위로 이동 */
+@media(max-width:768px){
+  #stage .kive-price-options .kive-price-note{position:relative!important;top:-2px!important}
+  /* 추가 옵션/사용 목적 제목 위에 중복으로 생기는 그룹 구분선 제거 */
+  #stage .kive-price-options > .kive-price-group + .kive-price-group,
+  #stage .kive-price-options > .kive-price-group + .kive-price-group .kive-purpose{
+    border-top:0!important; box-shadow:none!important;
+  }
+  #stage .kive-price-options > .kive-price-group + .kive-price-group::before,
+  #stage .kive-price-options > .kive-price-group + .kive-price-group::after{
+    content:none!important; display:none!important; border:0!important; box-shadow:none!important;
+  }
+  /* 기존 노트 아래 선만 유지 */
+  #stage .kive-price-options .kive-price-note{border-bottom:1px solid #eadde1!important}
+
+  /* 달력 날짜 숫자만 정확히 1px 아래 */
+  #stage .kive-calendar-grid .kive-day:not(.kive-empty) .kive-day-num{
+    position:relative!important; top:1px!important; transform:none!important;
+  }
+
+  /* 달력 범례: 세 항목을 한 줄의 가로 정렬로 고정 */
+  #stage .kive-calendar-guide{
+    display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+    justify-content:flex-end!important; align-items:center!important;
+    gap:9px!important; width:100%!important; white-space:nowrap!important;
+    font-size:10px!important; line-height:1.2!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important; flex:0 0 auto!important; flex-direction:row!important;
+    align-items:center!important; justify-content:flex-start!important; gap:4px!important;
+    position:static!important; transform:none!important; white-space:nowrap!important;
+    font-size:10px!important; line-height:1.2!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item > span:first-child{
+    display:inline-block!important; flex:0 0 10px!important; width:10px!important;
+    min-width:10px!important; height:10px!important; min-height:10px!important;
+    position:static!important; transform:none!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    display:inline!important; position:static!important; transform:none!important;
+    translate:none!important; white-space:nowrap!important;
+  }
+}
+</style>
 </body>
 </html>
