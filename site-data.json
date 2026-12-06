@@ -7,162 +7,116 @@
   "noticesIntro": "문의 전 공지사항을 반드시 확인해 주세요.",
   "notices": [
     {
-      "title": "작업 및 저작권 관련 안내",
+      "title": "",
       "lines": [
-        "모든 작업물의 저작권은 디자이너 키브(kive)에게 있습니다.",
-        "2차 가공 및 재배포, AI 관련 학습, 디자인 카피에 해당하는 모든 부분은 금지합니다."
+        "",
+        ""
       ]
     },
     {
-      "title": "작업 일정",
+      "title": "",
       "lines": [
-        "작업 시작은 주문서 작성 및 입금 완료 확인 시 시작되며, 일정 카운트 시점 또한 동일합니다.",
-        "작업물은 최대 2주 내외로 작업이 완료되며, 수정 단계 후 최종 작업물이 전달됩니다."
+        "",
+        ""
       ]
     },
     {
-      "title": "신청 시 유의사항",
+      "title": "",
       "lines": [
-        "원하는 분위기 및 레퍼런스, 참고 이미지 등은 반드시 작업 시작 전 전달해 주셔야 합니다. (버츄얼 모델 이미지, 일러스트 그림 등의 자료 포함)",
-        "작업 도중 전반적인 수정이 필요한 요청 시 추가 비용이 발생합니다."
+        "",
+        ""
       ]
     },
     {
-      "title": "작업물 관련 공지",
+      "title": "",
       "lines": [
-        "모든 작업물의 경우 작가의 포트폴리오로 사용될 수 있으며, 비공개의 경우 추가 비용이 발생합니다. (포트폴리오 공개 일정 조율 가능)",
-        "기본적으로 방송용 및 비상업적 용도 기준이며, 상업용은 기존 단가의 두 배 / 외주는 기존 단가의 세 배로 진행합니다.",
-        "기존 협의된 용도 외의 사용은 금지되며 최종 작업물만 사용이 가능합니다. (초기 시안 및 수정 과정에서 나온 시안은 타인에게 공개 불가능)"
+        "",
+        "",
+        ""
       ]
     }
   ],
-  "schedule": {
-    "2026-10-27": {
-      "status": "off",
-      "label": "휴무"
-    },
-    "2026-10-26": {
-      "status": "off",
-      "label": "휴무"
-    },
-    "2026-10-28": {
-      "status": "closed",
-      "label": "마감"
-    },
-    "2026-10-29": {
-      "status": "closed",
-      "label": "마감"
-    },
-    "2026-10-30": {
-      "status": "closed",
-      "label": "마감"
-    },
-    "2026-10-31": {
-      "status": "closed",
-      "label": "마감"
-    },
-    "2026-11-02": {
-      "status": "off",
-      "label": "휴무"
-    },
-    "2026-11-23": {
-      "status": "off",
-      "label": "휴무"
-    },
-    "2026-11-21": {
-      "status": "available",
-      "label": "작업 가능"
-    },
-    "2026-11-22": {
-      "status": "available",
-      "label": "작업 가능"
-    },
-    "2026-12-01": {
-      "status": "off",
-      "label": "휴무"
-    },
-    "2026-12-11": {
-      "status": "off",
-      "label": "휴무"
-    }
-  },
+  "schedule": {},
   "prices": {
     "base": [
       {
-        "label": "일반 포스터",
+        "label": "",
         "price": 30000,
-        "note": ""
+        "note": "",
+        "checked": false
       },
       {
-        "label": "RT 포스터",
+        "label": "",
         "price": 40000,
-        "note": "기본 4장(RT 공개용 + 최종 포스터)"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "스케줄표",
+        "label": "",
         "price": 40000,
-        "note": "PSD 기본 제공"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "PPT",
+        "label": "",
         "price": 50000,
-        "note": "최대 10장"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "다시보기 썸네일",
+        "label": "",
         "price": 25000,
-        "note": "PSD 기본 제공"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "유튜브 채널아트",
-        "price": 35000,
-        "note": ""
-      },
-      {
-        "label": "Live 2D 쇼케이스",
-        "price": 40000,
-        "note": "PSD 기본 제공"
-      },
-      {
-        "label": "치지직 배너",
+        "label": "",
         "price": 20000,
-        "note": "기본 4개"
+        "note": "",
+        "checked": false
       }
     ],
     "extra": [
       {
-        "label": "PPT 추가금",
+        "label": "",
         "price": 5000,
-        "note": "10장 이상, 장수 제한 X"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "배너 1개 추가",
+        "label": "",
         "price": 5000,
-        "note": ""
+        "note": "",
+        "checked": false
       },
       {
-        "label": "PSD 파일 구매",
+        "label": "",
         "price": 20000,
-        "note": "스케줄표, 다시보기 썸네일 제외 (기본 제공)"
+        "note": "",
+        "checked": false
       },
       {
-        "label": "포트폴리오 비공개",
+        "label": "",
         "price": 30000,
-        "note": ""
+        "note": "",
+        "checked": false
       }
     ],
     "purposes": [
       {
         "label": "방송용",
-        "multiplier": 1
+        "multiplier": 1,
+        "text": "방송용"
       },
       {
         "label": "상업용",
-        "multiplier": 2
+        "multiplier": 2,
+        "text": "상업용"
       },
       {
         "label": "외주용",
-        "multiplier": 3
+        "multiplier": 3,
+        "text": "외주용"
       }
     ]
   },
@@ -179,20 +133,12 @@
       "label": "신청 타입 종류",
       "placeholder": "신청하실 작업물의 종류를 입력해 주세요."
     },
-    "purpose": {
-      "label": "사용 목적",
-      "placeholder": ""
-    },
     "deadline": {
       "label": "희망 마감 날짜",
       "placeholder": ""
     },
     "portfolioDate": {
       "label": "포트폴리오 공개 희망 날짜",
-      "placeholder": ""
-    },
-    "color": {
-      "label": "메인 컬러",
       "placeholder": ""
     },
     "mood": {
@@ -202,10 +148,6 @@
     "text": {
       "label": "들어갈 문구 및 내용",
       "placeholder": "작업물에 들어갈 문구를 작성해 주세요."
-    },
-    "reference": {
-      "label": "모델 삼면도 및 참고 자료",
-      "placeholder": "파일은 아트머그 문의창 내 파일 첨부로 첨부해 주세요."
     },
     "extraRequest": {
       "label": "양식 외 추가 요청 사항",
@@ -217,11 +159,6 @@
       "id": "poster",
       "label": "포스터",
       "panel": "kive-poster"
-    },
-    {
-      "id": "rt-포스터",
-      "label": "RT 포스터",
-      "panel": "kive-cat-rt-포스터"
     },
     {
       "id": "schedule",
@@ -239,215 +176,111 @@
       "panel": "kive-replay"
     },
     {
-      "id": "cat-유튜브-채널-아트",
-      "label": "유튜브 채널 아트",
-      "panel": "kive-cat-cat-유튜브-채널-아트"
-    },
-    {
-      "id": "live-2d-쇼케이스",
-      "label": "Live 2D 쇼케이스",
-      "panel": "kive-cat-live-2d-쇼케이스"
-    },
-    {
       "id": "banner",
       "label": "치지직 배너",
       "panel": "kive-banner"
+    },
+    {
+      "id": "youtube",
+      "label": "유튜브 채널 아트",
+      "panel": "kive-youtube"
     }
   ],
   "portfolio": [
     {
-      "category": "rt-포스터",
-      "title": "RT 포스터 샘플1",
-      "path": "./portfolio/1795860920913-0-IMG_2744.png",
-      "createdAt": "2026-11-28T10:15:26.324Z"
+      "category": "poster",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949580_Re.jpg"
     },
     {
       "category": "poster",
-      "title": "[진사애님] 생일 홍보 포스터",
-      "path": "./portfolio/1795353062812-0-IMG_2633.png",
-      "createdAt": "2026-11-22T13:11:08.328Z"
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949591_Re.jpg"
     },
     {
       "category": "poster",
-      "title": "[진사애님] 생일 굿즈 포스터",
-      "path": "./portfolio/1795353049413-0-IMG_2632.png",
-      "createdAt": "2026-11-22T13:10:55.220Z"
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949602_Re.jpg"
     },
     {
-      "category": "live-2d-쇼케이스",
-      "title": "Live2D 쇼케이스 최종 시안",
-      "path": "./portfolio/1794232518083-0-Live2D-.png",
-      "createdAt": "2026-11-09T13:55:23.451Z"
+      "category": "schedule",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949623_Re.jpg"
+    },
+    {
+      "category": "schedule",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949634_Re.jpg"
+    },
+    {
+      "category": "schedule",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949990_Re.jpg"
+    },
+    {
+      "category": "schedule",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905949991_Re.jpg"
+    },
+    {
+      "category": "schedule",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950002_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950013_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950034_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950400_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950411_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950422_Re.jpg"
+    },
+    {
+      "category": "ppt",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950433_Re.jpg"
     },
     {
       "category": "replay",
-      "title": "다시보기 썸네일",
-      "path": "./portfolio/1793530814000-0-IMG_2224.png",
-      "createdAt": "2026-11-01T11:00:18.104Z"
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950444_Re.jpg"
     },
     {
-      "category": "ppt",
-      "title": "01 표지",
-      "path": "./portfolio/1793283824212-0-IMG_2155.png",
-      "createdAt": "2026-10-29T14:23:50.215Z"
+      "category": "replay",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950800_Re.jpg"
     },
     {
-      "category": "ppt",
-      "title": "03 좋아하는 것, 싫어하는 것",
-      "path": "./portfolio/1793283814174-0-IMG_2156.png",
-      "createdAt": "2026-10-29T14:23:38.929Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표 샘플2",
-      "path": "./portfolio/1792124274378-0-2.png",
-      "createdAt": "2026-10-16T04:17:57.218Z"
-    },
-    {
-      "category": "poster",
-      "title": "[마리님] 재데뷔 포스터",
-      "path": "./portfolio/1792646515494-0-IMG_1995.png",
-      "createdAt": "2026-10-22T05:22:01.454Z"
-    },
-    {
-      "category": "poster",
-      "title": "[마리님] 이벤트 포스터",
-      "path": "./portfolio/1792815538955-0-IMG_2005.png",
-      "createdAt": "2026-10-24T04:19:03.985Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표 샘플3",
-      "path": "./portfolio/1792124282944-0-3.png",
-      "createdAt": "2026-10-16T04:18:06.642Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표 샘플1",
-      "path": "./portfolio/1792124297020-0-1.png",
-      "createdAt": "2026-10-16T04:18:20.324Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표",
-      "path": "./portfolio/1792119021341-0-.png",
-      "createdAt": "2026-10-16T02:50:25.822Z"
-    },
-    {
-      "category": "cat-유튜브-채널-아트",
-      "title": "[마리님] 유튜브 채널 아트",
-      "path": "./portfolio/1792124054392-0-.png",
-      "createdAt": "2026-10-16T04:14:18.553Z"
+      "category": "replay",
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950811_Re.jpg"
     },
     {
       "category": "banner",
-      "title": "치지직 배너 샘플1",
-      "path": "./portfolio/1792123577520-0-1.png",
-      "createdAt": "2026-10-16T04:06:21.364Z"
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950832_Re.jpg"
     },
     {
       "category": "banner",
-      "title": "치지직 배너 샘플2",
-      "path": "./portfolio/1792123590625-0-2.png",
-      "createdAt": "2026-10-16T04:06:33.947Z"
-    },
-    {
-      "category": "replay",
-      "title": "다시보기 썸네일",
-      "path": "./portfolio/1792123530991-0-.png",
-      "createdAt": "2026-10-16T04:05:35.646Z"
-    },
-    {
-      "category": "replay",
-      "title": "다시보기 썸네일",
-      "path": "./portfolio/1792123514260-0-.png",
-      "createdAt": "2026-10-16T04:05:20.458Z"
-    },
-    {
-      "category": "ppt",
-      "title": "01 표지",
-      "path": "./portfolio/1792123402544-0-01-.png",
-      "createdAt": "2026-10-16T04:03:26.283Z"
-    },
-    {
-      "category": "ppt",
-      "title": "02 프로필",
-      "path": "./portfolio/1792123416400-0-02-.png",
-      "createdAt": "2026-10-16T04:03:40.888Z"
-    },
-    {
-      "category": "ppt",
-      "title": "01 표지",
-      "path": "./portfolio/1792122572849-0-01-.png",
-      "createdAt": "2026-10-16T03:49:38.259Z"
-    },
-    {
-      "category": "ppt",
-      "title": "03 프로필 소개",
-      "path": "./portfolio/1792122591759-0-03-.png",
-      "createdAt": "2026-10-16T03:49:56.182Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표",
-      "path": "./portfolio/1792118889425-0-.png",
-      "createdAt": "2026-10-16T02:48:13.673Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표",
-      "path": "./portfolio/1792118498696-0-.png",
-      "createdAt": "2026-10-16T02:41:43.316Z"
-    },
-    {
-      "category": "schedule",
-      "title": "스케줄표",
-      "path": "./portfolio/1792943995660-0-IMG_2009.png",
-      "createdAt": "2026-10-25T15:59:59.976Z"
-    },
-    {
-      "category": "poster",
-      "title": "[방찌님] 포스터",
-      "path": "./portfolio/1792117678831-0-.png"
-    },
-    {
-      "category": "poster",
-      "title": "[백시한님] 포스터",
-      "path": "./portfolio/1792205175022-0-IMG_1964.png",
-      "createdAt": "2026-10-17T02:46:19.791Z"
-    },
-    {
-      "category": "poster",
-      "title": "[아로님] 포스터",
-      "path": "./portfolio/1792117646420-0-.png"
-    },
-    {
-      "category": "poster",
-      "title": "[엔뮤님] 포스터",
-      "path": "./portfolio/1792117544408-0-.png"
+      "title": "",
+      "path": "https://artmug.kr/image/up_img/detail/6/20260928_0827171b48/17905950833_Re.jpg"
     }
-  ],
-  "portfolioSortMode": "manual",
-  "formExtra": [],
-  "formOrder": [
-    "nickname",
-    "channel",
-    "type",
-    "purpose",
-    "deadline",
-    "portfolioDate",
-    "color",
-    "mood",
-    "text",
-    "reference",
-    "extraRequest"
-  ],
-  "portfolioSortModes": {
-    "poster": "manual",
-    "schedule": "manual",
-    "ppt": "manual",
-    "replay": "manual",
-    "cat-유튜브-채널-아트": "manual",
-    "banner": "manual"
-  }
+  ]
 }
