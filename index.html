@@ -2170,19 +2170,12 @@ body.owner #stage{padding-bottom:140px}
 </style>
 
 
-<style id="kive-request-20261206-final-three-adjustments">
-/* 모바일 달력 범례: '작업 가능'만 왼쪽으로 당겨 다음 색상칸과 겹치지 않게 */
-@media(max-width:768px){
-  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){
-    margin-right:5px!important;
-  }
-}
-
-/* PC·모바일 공통: 치지직 배너의 '기본 4개' 설명을 체크박스 라벨 텍스트 시작선에 정렬 */
+<style id="kive-mobile-repair-20261206">
+/* 치지직 배너: 설명 문구를 체크박스 라벨의 실제 글자 시작선에 맞춤 */
 #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
   display:block!important;
-  width:100%!important;
   box-sizing:border-box!important;
+  width:100%!important;
   padding-left:26px!important;
   padding-right:0!important;
   margin-left:0!important;
@@ -2193,23 +2186,82 @@ body.owner #stage{padding-bottom:140px}
   display:inline-block!important;
   margin:0!important;
   padding:0!important;
-  text-align:left!important;
   text-indent:0!important;
 }
 
-/* 모바일 견적 확인은 2번 파일의 배치를 유지하고 텍스트 요소만 1px 위로 */
 @media(max-width:768px){
-  #stage .kive-price-options .kive-price-group-title,
-  #stage .kive-price-options .kive-price-label-text,
-  #stage .kive-price-options .kive-price-number,
-  #stage .kive-price-options .kive-price-note-text,
-  #stage .kive-price-result .kive-result-label,
-  #stage .kive-price-result .kive-result-price{
+  /* PC와 같은 한 줄 정렬 구조를 유지하고, 긴 '작업 가능' 뒤 간격만 확보 */
+  #stage .kive-calendar-guide{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    column-gap:12px!important;
+    row-gap:0!important;
+    width:100%!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+    white-space:nowrap!important;
+    line-height:1.25!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important}
+  #stage .kive-calendar-guide .kive-guide-item>span:first-child{
+    display:inline-block!important;
+    flex:0 0 10px!important;
+    width:10px!important;
+    min-width:10px!important;
+    height:10px!important;
+    min-height:10px!important;
+    margin:0!important;
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    display:inline!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    white-space:nowrap!important;
+    transform:none!important;
+    translate:none!important;
+  }
+
+  /* 모바일 체크박스(16px)+라벨 간격(9px)에 맞춰 '기본 4개' 시작점 정렬 */
+  #stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
+    padding-left:25px!important;
+  }
+
+  /* PC의 견적표 행 구조·선·체크박스 위치는 유지하고 텍스트만 1px 위로 */
+  #stage .kive-price-group-title,
+  #stage .kive-price-label-text,
+  #stage .kive-price-number,
+  #stage .kive-price-note-text,
+  #stage .kive-result-label,
+  #stage .kive-result-price{
     position:relative!important;
     top:-1px!important;
   }
 }
 </style>
+
 </head>
 <body>
 <div id="stage"></div>
