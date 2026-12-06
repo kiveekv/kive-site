@@ -2169,6 +2169,47 @@ body.owner #stage{padding-bottom:140px}
 }
 </style>
 
+
+<style id="kive-request-20261206-final-three-adjustments">
+/* 모바일 달력 범례: '작업 가능'만 왼쪽으로 당겨 다음 색상칸과 겹치지 않게 */
+@media(max-width:768px){
+  #stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){
+    margin-right:5px!important;
+  }
+}
+
+/* PC·모바일 공통: 치지직 배너의 '기본 4개' 설명을 체크박스 라벨 텍스트 시작선에 정렬 */
+#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding-left:26px!important;
+  padding-right:0!important;
+  margin-left:0!important;
+  text-align:left!important;
+  text-indent:0!important;
+}
+#stage .kive-price-row:has(input[name="kive-base"][value="20000"]) + .kive-price-note .kive-price-note-text{
+  display:inline-block!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+  text-indent:0!important;
+}
+
+/* 모바일 견적 확인은 2번 파일의 배치를 유지하고 텍스트 요소만 1px 위로 */
+@media(max-width:768px){
+  #stage .kive-price-options .kive-price-group-title,
+  #stage .kive-price-options .kive-price-label-text,
+  #stage .kive-price-options .kive-price-number,
+  #stage .kive-price-options .kive-price-note-text,
+  #stage .kive-price-result .kive-result-label,
+  #stage .kive-price-result .kive-result-price{
+    position:relative!important;
+    top:-1px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="stage"></div>
