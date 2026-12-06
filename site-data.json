@@ -179,11 +179,6 @@
       "id": "banner",
       "label": "치지직 배너",
       "panel": "kive-banner"
-    },
-    {
-      "id": "youtube",
-      "label": "유튜브 채널 아트",
-      "panel": "kive-youtube"
     }
   ],
   "portfolio": [
