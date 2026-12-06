@@ -2978,11 +2978,10 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     }
     function resolveItemCategory(item){
       item=item||{};
-      /* 유튜브 채널 아트로 식별되는 작품은 메타데이터가 다른 카테고리로 잘못 저장돼 있어도
-         유튜브 패널로만 분류한다. 그 외 작품은 JSON의 명시적 카테고리를 그대로 사용한다. */
-      if(youtubeCategory&&isYoutubeOnlyAsset(item))return youtubeCategory;
       var raw=[];
-      ['categoryId','category','categoryName','categoryLabel','categories','tags'].forEach(function(k){
+      /* 저장된 category/categoryId가 유튜브 채널 아트를 가리키면 파일명·가로세로 비율과
+         무관하게 유튜브 전용 패널을 우선 확정한다. */
+      ['categoryId','category','categoryName','categoryLabel','categories'].forEach(function(k){
         if(item[k]!=null)collectCategoryValues(item[k],raw);
       });
       for(var i=0;i<raw.length;i++){
@@ -2990,8 +2989,13 @@ if(/[?&]h(=|&|$)/.test(location.search)){
         var exact=categories.filter(function(c){
           return normCategory(c.id)===value||normCategory(c.label)===value;
         })[0];
-        if(exact)return exact;
+        if(exact){
+          if(youtubeCategory&&String(exact.id)===String(youtubeCategory.id))return youtubeCategory;
+          return exact;
+        }
       }
+      /* 카테고리 값이 누락된 레거시 항목만 제목/파일명으로 보정 */
+      if(youtubeCategory&&isYoutubeOnlyAsset(item))return youtubeCategory;
       return null;
     }
     function canonicalImagePath(path){
@@ -5291,6 +5295,95 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     transform:none!important;
     translate:none!important;
   }
+}
+</style>
+
+
+<style id="kive-user-final-adjustments-20261206">
+/* 달력: 실제 날짜 숫자 요소만 아래로 이동 */
+@media (min-width:769px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    transform:translateY(3px)!important;
+  }
+}
+@media (max-width:768px){
+  #stage .kive-calendar-grid .kive-day .kive-day-num{
+    transform:translateY(1.5px)!important;
+  }
+
+  /* 세부 설명과 그 아래 구분선을 함께 1px 위로: 새로 추가되는 항목에도 공통 적용 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;
+    transform:translateY(-1px)!important;
+  }
+  #stage .kive-price-options .kive-price-note-text{
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+  }
+
+  /* 문의 양식: 사용 목적 항목을 제외한 항목 제목/버튼 글씨만 1px 위 */
+  #stage .kive-form .kive-label,
+  #stage .kive-form .kive-copy-button-text{
+    position:relative!important;
+    transform:translateY(-1px)!important;
+    translate:none!important;
+  }
+  #stage .kive-form .kive-field:has(.kive-form-purpose) > .kive-label{
+    transform:none!important;
+    translate:none!important;
+  }
+
+  /* 사용 목적 칩: 이전의 44px 강제 높이와 추가 패딩을 해제하고 원래 인라인 크기로 복원 */
+  #stage .kive-form-purpose{
+    align-items:stretch!important;
+  }
+  #stage .kive-form-purpose label{
+    align-items:stretch!important;
+    min-width:0!important;
+  }
+  #stage .kive-form-purpose label > span{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:10px 6px!important;
+    line-height:normal!important;
+    position:static!important;
+    top:auto!important;
+    transform:none!important;
+    translate:none!important;
+    box-sizing:border-box!important;
+  }
+  #stage .kive-form-purpose-text{
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+  }
+}
+</style>
+
+
+<style id="kive-purpose-size-restore-20261206">
+/* 사용 목적 칩: PC·모바일 모두 추가된 강제 높이/패딩을 제거하고 기본 크기로 복원 */
+#stage .kive-form-purpose label > span{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:10px 6px!important;
+  line-height:normal!important;
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  translate:none!important;
+  box-sizing:border-box!important;
+}
+#stage .kive-form-purpose label > span > .kive-form-purpose-text{
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  translate:none!important;
 }
 </style>
 
