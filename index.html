@@ -6636,5 +6636,208 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   border:0!important;box-shadow:none!important;background:none!important;
 }
 </style>
+
+
+<!-- KIVE: final compact mobile legend + remove every quote-row separator -->
+<style id="kive-final-mobile-legend-compact-and-price-clean-20261207">
+/* 모바일 범례: PC와 같은 오른쪽 묶음 정렬 및 항목 간격 */
+@media (max-width:768px){
+  #stage .kive-calendar-guide{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    gap:10px!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    margin-top:19px!important;
+    padding:0 5px 0 0!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+    white-space:nowrap!important;
+    line-height:1.3!important;
+    font-size:10px!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item > .kive-guide-white,
+  #stage .kive-calendar-guide .kive-guide-item > .kive-guide-closed,
+  #stage .kive-calendar-guide .kive-guide-item > .kive-guide-off{
+    display:inline-block!important;
+    order:0!important;
+    flex:0 0 10px!important;
+    width:10px!important;
+    min-width:10px!important;
+    max-width:10px!important;
+    height:10px!important;
+    min-height:10px!important;
+    max-height:10px!important;
+    margin:0!important;
+    padding:0!important;
+    align-self:center!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    display:inline-block!important;
+    order:1!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    font-size:10px!important;
+    line-height:1.3!important;
+    white-space:nowrap!important;
+    position:static!important;
+    transform:none!important;
+    translate:none!important;
+  }
+}
+
+/* 견적 확인: 기본 작업/추가 옵션의 모든 항목·설명선 제거.
+   행 패딩과 설명 여백은 그대로 두어 내용 간격은 유지 */
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-note,
+#stage .kive-price-options .kive-price-group,
+#stage .kive-price-options .kive-price-group *{
+  border-bottom:0!important;
+  border-bottom-width:0!important;
+  border-bottom-style:none!important;
+  box-shadow:none!important;
+  background-image:none!important;
+}
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-note{
+  outline:0!important;
+}
+#stage .kive-price-options .kive-price-row::before,
+#stage .kive-price-options .kive-price-row::after,
+#stage .kive-price-options .kive-price-note::before,
+#stage .kive-price-options .kive-price-note::after,
+#stage .kive-price-options .kive-price-group::before,
+#stage .kive-price-options .kive-price-group::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 </html>
+
+<!-- KIVE definitive fix: compact calendar legend + remove quote separators -->
+<style id="kive-definitive-legend-quote-fix-20261207">
+/* Calendar legend: compact right-aligned group; each swatch immediately precedes its label. */
+#stage .kive-calendar-guide{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+#stage .kive-calendar-guide .kive-guide-item{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  position:static!important;
+  transform:none!important;
+}
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white){order:1!important}
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed){order:2!important}
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){order:3!important}
+#stage .kive-calendar-guide .kive-guide-white,
+#stage .kive-calendar-guide .kive-guide-closed,
+#stage .kive-calendar-guide .kive-guide-off{
+  display:inline-block!important;
+  flex:0 0 10px!important;
+  width:10px!important;
+  min-width:10px!important;
+  height:10px!important;
+  margin:0!important;
+  position:static!important;
+  transform:none!important;
+}
+#stage .kive-calendar-guide .kive-guide-text{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  position:static!important;
+  left:auto!important;
+  top:auto!important;
+  transform:none!important;
+  white-space:nowrap!important;
+}
+@media(max-width:768px){
+  #stage .kive-calendar-guide{gap:10px!important;margin-top:15px!important;padding:0 8px 0 0!important}
+  #stage .kive-calendar-guide .kive-guide-item{gap:4px!important}
+}
+
+/* Quote calculator: remove every divider inside Basic work and Additional options.
+   Keep row padding/margins and note spacing untouched. */
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note{
+  border:0!important;
+  border-top:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  border-left:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-of-type(1)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:none!important;
+}
+</style>
