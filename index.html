@@ -6324,5 +6324,111 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+
+<style id="kive-user-request-20261207-spacing-final">
+/* 달력 범례: PC·모바일 모두 항목 사이 간격을 동일하게 유지.
+   작업 가능 항목만 따로 당기거나 여백을 추가하지 않음 */
+#stage .kive-calendar-guide{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#stage .kive-calendar-guide .kive-guide-item{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  margin:0!important;
+  padding:0!important;
+  position:static!important;
+  left:auto!important;
+  transform:none!important;
+  translate:none!important;
+  white-space:nowrap!important;
+}
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-white),
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-closed),
+#stage .kive-calendar-guide .kive-guide-item:has(.kive-guide-off){
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+#stage .kive-calendar-guide .kive-guide-text{
+  position:static!important;
+  left:auto!important;
+  transform:none!important;
+  translate:none!important;
+  white-space:nowrap!important;
+}
+
+@media(max-width:768px){
+  /* 모바일 작업 과정: 숫자만 1px 아래 */
+  #stage .kive-process-number-text{
+    position:static!important;
+    top:auto!important;
+    display:inline-block!important;
+    transform:translateY(1px)!important;
+  }
+
+  /* 모바일 사용 범위 표: 셀 크기는 유지하고 내용만 1px 위로 */
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    padding-top:7px!important;
+    padding-bottom:8px!important;
+  }
+  #stage .kive-usage-table thead th{
+    padding-top:8px!important;
+    padding-bottom:9px!important;
+  }
+}
+
+/* 견적 확인: 기본 작업·추가 옵션의 선만 전부 제거.
+   행 높이, 여백, 설명 들여쓰기 등 기존 간격은 변경하지 않음.
+   체크박스 테두리와 카드 외곽선은 유지 */
+#stage .kive-price-options > .kive-price-group:nth-of-type(1),
+#stage .kive-price-options > .kive-price-group:nth-of-type(2),
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) > .kive-price-group-title,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) > .kive-price-group-title,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note{
+  border-top:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  border-left:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#stage .kive-price-options > .kive-price-group:nth-of-type(1)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2)::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-row::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(1) .kive-price-note::after,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::before,
+#stage .kive-price-options > .kive-price-group:nth-of-type(2) .kive-price-note::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 </html>
