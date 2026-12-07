@@ -1881,7 +1881,7 @@ body.owner #stage{padding-bottom:140px}
 </section>
 <section class="kive-section kive-usage-section" style="margin-bottom:48px;">
 <h2 class="kive-section-title">사용 범위</h2>
-<div class="kive-usage-table-wrap"><table class="kive-usage-table"><thead><tr><th></th><th>방송용</th><th>상업용</th><th>외주용</th></tr></thead><tbody><tr><th>방송 송출</th><td>○</td><td>○</td><td>○</td></tr><tr><th>SNS 업로드</th><td>○</td><td>○</td><td>○</td></tr><tr><th>수익 창출</th><td>×</td><td>○</td><td>○</td></tr><tr><th>2차 수정</th><td>×</td><td>×</td><td>○</td></tr></tbody></table></div>
+<div class="kive-usage-table-wrap"><table class="kive-usage-table" aria-label="사용 범위"><thead><tr><th scope="col"></th><th scope="col">방송용</th><th scope="col">상업용</th><th scope="col">외주용</th></tr></thead><tbody><tr><th scope="row">방송 송출</th><td>○</td><td>○</td><td>○</td></tr><tr><th scope="row">SNS 업로드</th><td>○</td><td>○</td><td>○</td></tr><tr><th scope="row">수익 창출</th><td>×</td><td>○</td><td>○</td></tr><tr><th scope="row">2차 수정</th><td>×</td><td>×</td><td>○</td></tr></tbody></table></div>
 </section>
 
 <!-- 04 · PRICE -->
@@ -4731,7 +4731,36 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 
   /* 세부 사항 문구는 2px 위 */
-  #stage .kive-price-options .kive-price-note{
+  #st
+<style id="mobile-usage-table-clean-rebuild">
+@media (max-width:768px){
+  /* 사용 범위 표: 기존 테이블 테두리 규칙을 초기화하고 1px 격자선을 새로 구성 */
+  #stage .kive-usage-table-wrap{
+    display:block!important; overflow:hidden!important; box-sizing:border-box!important;
+    border:0!important; border-radius:14px!important; box-shadow:none!important;
+  }
+  #stage .kive-usage-table{
+    display:table!important; width:100%!important; margin:0!important; padding:0!important;
+    table-layout:fixed!important; border:0!important; border-collapse:separate!important;
+    border-spacing:0!important; background:#fff!important;
+  }
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    box-sizing:border-box!important; height:39px!important; margin:0!important;
+    padding:8px 4px!important; border:0!important;
+    border-right:1px solid #c45c77!important;
+    border-bottom:1px solid #c45c77!important;
+    text-align:center!important; vertical-align:middle!important;
+    line-height:1.25!important;
+  }
+  #stage .kive-usage-table tr>*:first-child{border-left:1px solid #c45c77!important}
+  #stage .kive-usage-table thead tr:first-child>*{border-top:1px solid #c45c77!important}
+  #stage .kive-usage-table thead th{background:var(--kive-main)!important;color:#fff!important;font-weight:700!important}
+  #stage .kive-usage-table tbody th{background:#f8e9ee!important;color:var(--kive-main)!important;font-weight:700!important}
+  #stage .kive-usage-table tbody td{background:#fff!important;color:var(--kive-main)!important;font-weight:400!important}
+}
+</style>
+age .kive-price-options .kive-price-note{
     position:relative!important;
     top:-2px!important;
   }
