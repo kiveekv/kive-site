@@ -1789,13 +1789,13 @@ body.owner #stage{padding-bottom:140px}
 #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
   border-bottom:0!important;
 }
-/* 헤더의 흰색 세로 구분선은 오른쪽 한쪽에만 1px로 표시해 중복 방지 */
+/* 헤더의 흰색 세로 구분선은 오른쪽 한쪽에만 2px로 표시해 중복 방지 */
 #stage .kive-usage-section .kive-usage-table thead tr > th{
   border-left:0!important;
   box-shadow:none!important;
 }
 #stage .kive-usage-section .kive-usage-table thead tr > th:not(:last-child){
-  border-right:0.5px solid #fff!important;
+  border-right:2px solid #fff!important;
 }
 /* 모바일은 기존처럼 텍스트를 1px 위로 유지 */
 @media (max-width:768px){
@@ -1807,7 +1807,7 @@ body.owner #stage{padding-bottom:140px}
     padding:7px 5px 9px!important;
   }
 }
-/* 헤더 흰색 구분선은 위 규칙에서 단일 1px로 처리 */
+/* 헤더 흰색 구분선은 위 규칙에서 단일 2px로 처리 */
 #stage .kive-usage-section .kive-usage-table tbody th{
   background:#f8e9ee!important;
   color:#c45c77!important;
@@ -3031,28 +3031,69 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
 <script id="kive-notice-smooth-toggle">
 (function(){
-  var stage=document.getElementById('stage');if(!stage)return;
+  var stage=document.getElementById('stage');
+  if(!stage || stage.dataset.kiveNoticeHandler==='1')return;
+  stage.dataset.kiveNoticeHandler='1';
+
   stage.addEventListener('click',function(ev){
     var summary=ev.target.closest('.kive-notice summary');
-    if(!summary||!stage.contains(summary))return;
-    var details=summary.parentElement,content=summary.nextElementSibling;
-    if(!details||!content||!content.classList.contains('kive-notice-content'))return;
+    if(!summary || !stage.contains(summary))return;
+    var details=summary.parentElement;
+    var content=summary.nextElementSibling;
+    if(!details || !content || !content.classList.contains('kive-notice-content'))return;
+
     ev.preventDefault();
     if(details.dataset.kiveAnimating==='1')return;
     details.dataset.kiveAnimating='1';
-    var finish=function(){delete details.dataset.kiveAnimating;};
-    if(!details.open){
+
+    /* 실제로 움직이는 대상은 내용 div가 아니라 details 전체.
+       이 방식은 content-box 높이와 내부 padding이 더해져 생기던
+       닫힘 중간의 멈춤/턱 현상을 피한다. */
+    content.getAnimations().forEach(function(a){a.cancel();});
+    details.getAnimations().forEach(function(a){a.cancel();});
+    content.style.animation='none';
+    details.style.transition='none';
+    details.style.overflow='hidden';
+    details.style.boxSizing='border-box';
+
+    var summaryHeight=summary.getBoundingClientRect().height;
+    var currentHeight=details.getBoundingClientRect().height;
+    var isOpening=!details.open;
+
+    if(isOpening){
       details.open=true;
-      content.style.overflow='hidden';
-      content.style.height='0px';
-      var target=content.scrollHeight;
-      var a=content.animate([{height:'0px',opacity:0},{height:target+'px',opacity:1}],{duration:300,easing:'cubic-bezier(.22,.7,.25,1)'});
-      a.onfinish=function(){content.style.height='auto';content.style.overflow='';finish();};
+      /* 열림 상태의 전체 높이를 레이아웃에서 정확히 측정 */
+      details.style.height='auto';
+      var fullHeight=details.getBoundingClientRect().height;
+      details.style.height=summaryHeight+'px';
+      details.getBoundingClientRect();
+
+      var animation=details.animate(
+        [{height:summaryHeight+'px'},{height:fullHeight+'px'}],
+        {duration:320,easing:'cubic-bezier(.22,.7,.25,1)'}
+      );
+      animation.onfinish=function(){
+        details.style.height='auto';
+        details.style.overflow='';
+        details.style.boxSizing='';
+        content.style.animation='';
+        delete details.dataset.kiveAnimating;
+      };
+      animation.oncancel=function(){delete details.dataset.kiveAnimating;};
     }else{
-      var from=content.getBoundingClientRect().height;
-      content.style.height=from+'px';content.style.overflow='hidden';
-      var a=content.animate([{height:from+'px',opacity:1},{height:'0px',opacity:0}],{duration:250,easing:'cubic-bezier(.4,0,.2,1)'});
-      a.onfinish=function(){details.open=false;content.style.height='';content.style.overflow='';finish();};
+      var animation=details.animate(
+        [{height:currentHeight+'px'},{height:summaryHeight+'px'}],
+        {duration:300,easing:'cubic-bezier(.4,0,.2,1)'}
+      );
+      animation.onfinish=function(){
+        details.open=false;
+        details.style.height='';
+        details.style.overflow='';
+        details.style.boxSizing='';
+        content.style.animation='';
+        delete details.dataset.kiveAnimating;
+      };
+      animation.oncancel=function(){delete details.dataset.kiveAnimating;};
     }
   });
 })();
@@ -3527,25 +3568,57 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 (function(){
   var viewer=document.createElement('div');
   viewer.id='kive-image-viewer';
-  viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');
+  viewer.setAttribute('role','dialog');
+  viewer.setAttribute('aria-modal','true');
   viewer.setAttribute('aria-label','포트폴리오 이미지 크게 보기');
+  viewer.setAttribute('aria-hidden','true');
   viewer.innerHTML='<button type="button" aria-label="닫기">×</button><img alt="">';
   document.body.appendChild(viewer);
-  var big=viewer.querySelector('img'),close=viewer.querySelector('button'),lastFocus=null;
-  function closeViewer(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');big.removeAttribute('src');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+
+  var big=viewer.querySelector('img');
+  var close=viewer.querySelector('button');
+  var lastFocus=null;
+  var previousOverflow='';
+
+  function closeViewer(){
+    if(!viewer.classList.contains('open'))return;
+    viewer.classList.remove('open');
+    viewer.setAttribute('aria-hidden','true');
+    big.removeAttribute('src');
+    document.body.style.overflow=previousOverflow;
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+
   function openViewer(img){
     if(!img||document.body.classList.contains('editing'))return;
-    lastFocus=document.activeElement;big.src=img.currentSrc||img.src;big.alt=img.alt||'포트폴리오 이미지';
-    viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';close.focus();
+    lastFocus=document.activeElement;
+    previousOverflow=document.body.style.overflow;
+    big.src=img.currentSrc||img.src;
+    big.alt=img.alt||'포트폴리오 이미지';
+    viewer.classList.add('open');
+    viewer.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+    close.focus();
   }
+
   close.addEventListener('click',closeViewer);
-  viewer.addEventListener('click',function(e){if(e.target===viewer)closeViewer();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&viewer.classList.contains('open'))closeViewer();});
+  viewer.addEventListener('click',function(e){
+    if(e.target===viewer)closeViewer();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&viewer.classList.contains('open'))closeViewer();
+  });
+
+  /* PC와 모바일 모두 현재 ArtMug 콘텐츠 창(iframe)의 화면을 덮는 고정 뷰어 */
   document.addEventListener('click',function(e){
     var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img.kive-portfolio-img');
-    if(img&&!document.body.classList.contains('editing')&&!window.matchMedia('(max-width: 768px)').matches){e.preventDefault();openViewer(img);}
+    if(img&&!document.body.classList.contains('editing')){
+      e.preventDefault();
+      openViewer(img);
+    }
   });
-  /* 저장 메뉴/이미지 드래그/길게 누르기에서 흔히 쓰이는 기본 동작을 차단 */
+
+  /* 저장 메뉴/이미지 드래그/길게 누르기에서 흔히 쓰이는 기본 동작 차단 */
   document.addEventListener('contextmenu',function(e){
     if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
   });
@@ -3555,13 +3628,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   document.addEventListener('selectstart',function(e){
     if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
   });
-  var touchTimer=null,touchTarget=null;
-  document.addEventListener('touchstart',function(e){
-    var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img');
-    if(!img)return;touchTarget=img;clearTimeout(touchTimer);
-    touchTimer=setTimeout(function(){touchTarget=null;},450);
-  },{passive:true});
-  ['touchend','touchmove','touchcancel'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(touchTimer);touchTarget=null;},{passive:true});});
 })();
 </script>
 
@@ -5983,5 +6049,80 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   #stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
     border-right:2px solid #fff!important;
   }
+}
+</style>
+
+<style id="kive-notice-close-and-portfolio-viewport-fix">
+/* 공지사항: 닫힐 때 CSS 등장 애니메이션이 높이 축소 모션과 충돌하지 않도록 차단 */
+#stage .kive-notice details[open] .kive-notice-content,
+#stage .kive-notice details .kive-notice-content{
+  animation:none!important;
+  will-change:height,opacity;
+}
+
+/* 포트폴리오 확대: PC/모바일 모두 현재 ArtMug 콘텐츠 화면 전체를 덮는다 */
+#kive-image-viewer{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  box-sizing:border-box!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  margin:0!important;
+  padding:20px!important;
+  display:none!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  background:rgba(25,18,21,.92)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
+#kive-image-viewer.open{display:flex!important;}
+#kive-image-viewer img{
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:calc(100vw - 40px)!important;
+  max-height:calc(100vh - 80px)!important;
+  max-height:calc(100dvh - 80px)!important;
+  object-fit:contain!important;
+  border-radius:8px!important;
+  margin:0!important;
+}
+#kive-image-viewer button{
+  position:absolute!important;
+  top:max(12px, env(safe-area-inset-top))!important;
+  right:max(12px, env(safe-area-inset-right))!important;
+  z-index:2!important;
+}
+@media(max-width:768px){
+  #kive-image-viewer{
+    padding:12px!important;
+    padding-top:max(12px, env(safe-area-inset-top))!important;
+    padding-bottom:max(12px, env(safe-area-inset-bottom))!important;
+  }
+  #kive-image-viewer img{
+    max-width:calc(100vw - 24px)!important;
+    max-height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+    border-radius:5px!important;
+  }
+}
+</style>
+
+<style id="kive-notice-no-competing-motion-final">
+#stage .kive-notice details,
+#stage .kive-notice details[open]{
+  transition:none!important;
+}
+#stage .kive-notice details .kive-notice-content,
+#stage .kive-notice details[open] .kive-notice-content{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
 }
 </style>
