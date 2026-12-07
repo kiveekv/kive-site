@@ -4848,6 +4848,20 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+
+<style id="kive-usage-header-separator-match-internal-lines">
+/* 사용 범위 표 헤더 흰색 세로선: 본문 내부 구분선과 동일한 두께 */
+#stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
+  border-right:0.5px solid #fff!important;
+}
+@media(max-width:768px){
+  #stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
+    border-right:0.25px solid #fff!important;
+  }
+}
+</style>
+
 </body>
 
 
