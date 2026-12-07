@@ -7235,3 +7235,207 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 }
 </style>
+
+
+<style id="kive-desktop-layout-mobile-legend-and-uniform-price-rhythm-20261207">
+/* Mobile legend: reproduce the original desktop one-line layout; use remaining left space */
+@media(max-width:768px){
+  #stage .kive-calendar-guide{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    align-content:center!important;
+    gap:15px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    margin-left:0!important;
+    overflow:visible!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    line-height:1.3!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item{
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:6px!important;
+    width:auto!important;
+    min-width:max-content!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    transform:none!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    line-height:1.3!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-item:nth-child(1){order:1!important}
+  #stage .kive-calendar-guide .kive-guide-item:nth-child(2){order:3!important}
+  #stage .kive-calendar-guide .kive-guide-item:nth-child(3){order:2!important}
+  #stage .kive-calendar-guide .kive-guide-item > span:first-child{
+    display:block!important;
+    flex:0 0 10px!important;
+    width:10px!important;
+    min-width:10px!important;
+    height:10px!important;
+    min-height:10px!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    transform:none!important;
+  }
+  #stage .kive-calendar-guide .kive-guide-text{
+    display:inline-block!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    position:static!important;
+    left:auto!important;
+    top:auto!important;
+    transform:none!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    line-height:1.3!important;
+  }
+}
+
+/* Price rows: same text-to-divider spacing for plain rows and rows with a detail line */
+#stage .kive-price-options .kive-price-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:11px 0!important;
+  border:0!important;
+  border-bottom:1px solid #F0EAEC!important;
+  box-shadow:none!important;
+}
+#stage .kive-price-options .kive-price-row.has-note{
+  padding:11px 0 4px!important;
+  border-bottom:0!important;
+}
+#stage .kive-price-options .kive-price-note{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0 0 11px 30px!important;
+  border:0!important;
+  border-bottom:1px solid #F0EAEC!important;
+  box-shadow:none!important;
+  text-align:left!important;
+  line-height:1.5!important;
+}
+#stage .kive-price-options .kive-price-note-text{
+  display:inline!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.5!important;
+}
+@media(max-width:768px){
+  #stage .kive-price-options .kive-price-row{
+    min-height:0!important;
+    padding:11px 0!important;
+  }
+  #stage .kive-price-options .kive-price-row.has-note{
+    padding:11px 0 4px!important;
+  }
+  #stage .kive-price-options .kive-price-note{
+    margin:0!important;
+    padding:0 0 11px 30px!important;
+  }
+}
+</style>
+
+
+<style id="kive-detail-note-gap-reset-20261207">
+/* 상세 설명 위 간격: 기본 작업/추가 옵션의 모든 설명에 동일한 5px 적용.
+   이전 전역 top/transform 보정이 각 설명 간격을 다르게 보이게 하므로 견적 영역에서 해제 */
+#stage .kive-price-options .kive-price-row,
+#stage .kive-price-options .kive-price-row.has-note{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:11px 0 0!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#stage .kive-price-options .kive-price-row:not(.has-note){
+  padding:11px 0!important;
+  border-bottom:1px solid #F0EAEC!important;
+}
+#stage .kive-price-options .kive-price-row > .kive-price-label,
+#stage .kive-price-options .kive-price-row > .kive-price-number{
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  translate:none!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+}
+#stage .kive-price-options .kive-price-row.has-note > .kive-price-label,
+#stage .kive-price-options .kive-price-row.has-note > .kive-price-number{
+  line-height:1.45!important;
+}
+#stage .kive-price-options .kive-price-note{
+  display:block!important;
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  translate:none!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:5px 0 0!important;
+  padding:0 0 11px 30px!important;
+  border:0!important;
+  border-bottom:1px solid #F0EAEC!important;
+  box-shadow:none!important;
+  text-align:left!important;
+  line-height:1.5!important;
+}
+#stage .kive-price-options .kive-price-note-text{
+  display:inline!important;
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+  translate:none!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.5!important;
+}
+@media(max-width:768px){
+  #stage .kive-price-options .kive-price-row,
+  #stage .kive-price-options .kive-price-row.has-note{
+    padding-top:11px!important;
+  }
+  #stage .kive-price-options .kive-price-row:not(.has-note){
+    padding:11px 0!important;
+  }
+  #stage .kive-price-options .kive-price-note{
+    margin-top:5px!important;
+    padding-bottom:11px!important;
+  }
+}
+</style>
