@@ -1795,7 +1795,7 @@ body.owner #stage{padding-bottom:140px}
   box-shadow:none!important;
 }
 #stage .kive-usage-section .kive-usage-table thead tr > th:not(:last-child){
-  border-right:0.5px solid #fff!important;
+  border-right:2px solid #fff!important;
 }
 /* 모바일은 기존처럼 텍스트를 1px 위로 유지 */
 @media (max-width:768px){
@@ -2983,7 +2983,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   if(!stage)return;
   var last=-1;
   function send(force){
-    var h=Math.ceil(stage.getBoundingClientRect().height);
+    var h=Math.max(stage.scrollHeight||0,stage.offsetHeight||0,Math.ceil(stage.getBoundingClientRect().height)||0);
     if(!force&&h===last)return;
     last=h;
     try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
@@ -4878,6 +4878,24 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+
+<style id="kive-mobile-single-page-scroll-20261207">
+/* The embedded page should expand to its content height so ArtMug owns vertical scrolling. */
+html,
+html.kive-auto,
+html.kive-auto body,
+body {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+#stage {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+</style>
 </body>
 
 
