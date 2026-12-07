@@ -1699,6 +1699,52 @@ body.owner #stage{padding-bottom:140px}
 @font-face{font-family:"LINE Seed Sans KR";src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_11-01@1.0/LINESeedKR-Rg.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"LINE Seed Sans KR";src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_11-01@1.0/LINESeedKR-Bd.woff2") format("woff2");font-weight:700;font-display:swap}
 </style>
+
+
+<style id="kive-mobile-only-fixes-v2-20261207">
+@media (max-width:768px){
+  /* 사용 범위 표: 내부 격자선은 더 얇은 분홍색으로 통일 */
+  #stage .kive-usage-table{
+    border-collapse:separate!important;
+    border-spacing:0!important;
+  }
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    border:0!important;
+    border-right:0.5px solid #c45c77!important;
+    border-bottom:0.5px solid #c45c77!important;
+  }
+  #stage .kive-usage-table tr > *:last-child{border-right:0!important;}
+  #stage .kive-usage-table tbody tr:last-child > *{border-bottom:0!important;}
+
+  /* 흰색 세로선은 맨 위 헤더 행에만: 방송용 앞/방송용-상업용 포함 */
+  #stage .kive-usage-table thead th{
+    border-right:0.5px solid #fff!important;
+    border-bottom:0.5px solid #c45c77!important;
+  }
+  #stage .kive-usage-table thead th:first-child{border-left:0!important;}
+  #stage .kive-usage-table thead th:last-child{border-right:0!important;}
+
+  /* 한 줄짜리 항목은 체크박스 네모만 1px 아래 */
+  #stage .kive-price-options .kive-price-row:not(.has-note) input[type="checkbox"]{
+    position:relative!important;
+    top:1px!important;
+  }
+
+  /* 두 줄 항목의 세부 설명 문구만 2px 위로 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;
+    top:-2px!important;
+  }
+  /* 항목명/가격은 기존 위치 유지 */
+  #stage .kive-price-options .kive-price-row.has-note .kive-price-label,
+  #stage .kive-price-options .kive-price-row.has-note .kive-price-number{
+    top:auto!important;
+    transform:none!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div id="stage"></div>
