@@ -5903,3 +5903,72 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 }
 </style>
+
+
+<style id="kive-usage-table-unified-border-fix-20261207">
+/* 사용 범위 표: PC·모바일·아트머그에서 동일한 1px 선 사용 */
+#stage .kive-usage-section .kive-usage-table-wrap{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  border:1px solid #c45c77!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+#stage .kive-usage-section .kive-usage-table{
+  display:table!important;
+  width:100%!important;
+  margin:0!important;
+  table-layout:fixed!important;
+  border:0!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#stage .kive-usage-section .kive-usage-table th,
+#stage .kive-usage-section .kive-usage-table td{
+  box-sizing:border-box!important;
+  border:0!important;
+  border-right:1px solid #c45c77!important;
+  border-bottom:1px solid #c45c77!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+#stage .kive-usage-section .kive-usage-table tr > *:last-child{
+  border-right:0!important;
+}
+#stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
+  border-bottom:0!important;
+}
+#stage .kive-usage-section .kive-usage-table thead th{
+  border-right:1px solid #fff!important;
+  border-bottom:1px solid #c45c77!important;
+}
+#stage .kive-usage-section .kive-usage-table thead th:last-child{
+  border-right:0!important;
+}
+@media(max-width:768px){
+  #stage .kive-usage-section .kive-usage-table{
+    border-collapse:separate!important;
+    border-spacing:0!important;
+  }
+  #stage .kive-usage-section .kive-usage-table th,
+  #stage .kive-usage-section .kive-usage-table td{
+    border-right:1px solid #c45c77!important;
+    border-bottom:1px solid #c45c77!important;
+  }
+  #stage .kive-usage-section .kive-usage-table tr > *:last-child{
+    border-right:0!important;
+  }
+  #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
+    border-bottom:0!important;
+  }
+  #stage .kive-usage-section .kive-usage-table thead th{
+    border-right:1px solid #fff!important;
+    border-bottom:1px solid #c45c77!important;
+  }
+  #stage .kive-usage-section .kive-usage-table thead th:last-child{
+    border-right:0!important;
+  }
+}
+</style>
