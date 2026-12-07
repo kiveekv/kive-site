@@ -4752,7 +4752,33 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 </style>
 <style id="kive-usage-table-mobile-outer-border-only">
 @media (max-width:768px){
-  
+  /* 모바일 내부선은 border-collapse를 끄고 각 칸의 한쪽 면에만 그려 중첩을 방지 */
+  #stage .kive-usage-section .kive-usage-table{
+    border-collapse:separate!important;
+    border-spacing:0!important;
+  }
+  #stage .kive-usage-section .kive-usage-table th,
+  #stage .kive-usage-section .kive-usage-table td{
+    border:0!important;
+    border-right:0.25px solid #c45c77!important;
+    border-bottom:0.25px solid #c45c77!important;
+  }
+  /* 표 바깥선은 래퍼가 담당하므로 마지막 열·마지막 행의 내부선은 제거 */
+  #stage .kive-usage-section .kive-usage-table tr > *:last-child{
+    border-right:0!important;
+  }
+  #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
+    border-bottom:0!important;
+  }
+  /* 헤더 흰색 구분선도 오른쪽 한 면에만 아주 얇게 표시 */
+  #stage .kive-usage-section .kive-usage-table thead tr > th{
+    border-right:0.25px solid #fff!important;
+    border-bottom:0.25px solid #c45c77!important;
+    box-shadow:none!important;
+  }
+  #stage .kive-usage-section .kive-usage-table thead tr > th:last-child{
+    border-right:0!important;
+  }
 }
 </style>
 
