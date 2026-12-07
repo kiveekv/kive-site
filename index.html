@@ -1737,88 +1737,6 @@ body.owner #stage{padding-bottom:140px}
   }
 }
 </style>
-<style id="kive-usage-table-final-override-20261207">
-/* 사용 범위 표: 기존 CSS 규칙을 한곳에서 관리 */
-#stage .kive-usage-section .kive-usage-table-wrap{
-  display:block!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-  width:100%!important;
-  border:0.5px solid #c45c77!important;
-  border-radius:14px!important;
-  box-shadow:none!important;
-}
-#stage .kive-usage-section .kive-usage-table{
-  display:table!important;
-  width:100%!important;
-  margin:0!important;
-  table-layout:fixed!important;
-  border:0!important;
-  border-collapse:collapse!important;
-  border-spacing:0!important;
-  text-align:center!important;
-}
-#stage .kive-usage-section .kive-usage-table th,
-#stage .kive-usage-section .kive-usage-table td{
-  box-sizing:border-box!important;
-  height:38px!important;
-  padding:8px 5px 6px!important; /* PC: 셀 내용만 1px 아래 */
-  border:0.5px solid #c45c77!important;
-  text-align:center!important;
-  vertical-align:middle!important;
-  line-height:1.25!important;
-  font-size:14px!important;
-}
-#stage .kive-usage-section .kive-usage-table thead th{
-  height:40px!important;
-  padding:9px 5px 7px!important; /* PC 헤더 내용 1px 아래 */
-  background:#c45c77!important;
-  color:#fff!important;
-  font-weight:700!important;
-}
-/* 바깥쪽 테두리는 래퍼가 맡고, 내부 격자선만 1px 유지 */
-#stage .kive-usage-section .kive-usage-table tr > *:first-child{
-  border-left:0!important;
-}
-#stage .kive-usage-section .kive-usage-table tr > *:last-child{
-  border-right:0!important;
-}
-#stage .kive-usage-section .kive-usage-table thead tr:first-child > *{
-  border-top:0!important;
-}
-#stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
-  border-bottom:0!important;
-}
-/* 헤더의 흰색 세로 구분선은 오른쪽 한쪽에만 2px로 표시해 중복 방지 */
-#stage .kive-usage-section .kive-usage-table thead tr > th{
-  border-left:0!important;
-  box-shadow:none!important;
-}
-#stage .kive-usage-section .kive-usage-table thead tr > th:not(:last-child){
-  border-right:2px solid #fff!important;
-}
-/* 모바일은 기존처럼 텍스트를 1px 위로 유지 */
-@media (max-width:768px){
-  #stage .kive-usage-section .kive-usage-table th,
-  #stage .kive-usage-section .kive-usage-table td{
-    padding:6px 5px 8px!important;
-  }
-  #stage .kive-usage-section .kive-usage-table thead th{
-    padding:7px 5px 9px!important;
-  }
-}
-/* 헤더 흰색 구분선은 위 규칙에서 단일 2px로 처리 */
-#stage .kive-usage-section .kive-usage-table tbody th{
-  background:#f8e9ee!important;
-  color:#c45c77!important;
-  font-weight:700!important;
-}
-#stage .kive-usage-section .kive-usage-table tbody td{
-  background:#fff!important;
-  color:#c45c77!important;
-  font-weight:400!important;
-}
-</style>
 </head>
 <body>
 <div id="stage"></div>
@@ -3644,6 +3562,12 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   document.addEventListener('selectstart',function(e){
     if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img'))e.preventDefault();
   });
+  document.addEventListener('touchstart',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img, #kive-image-viewer img')){
+      /* 터치 자체는 허용하고, iOS 길게 누르기 미리보기는 CSS touch-callout으로 차단 */
+      e.stopPropagation();
+    }
+  },{passive:true});
 })();
 </script>
 
@@ -4832,52 +4756,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 }
 </style>
-<style id="kive-usage-table-mobile-outer-border-only">
-@media (max-width:768px){
-  /* 모바일 내부선은 border-collapse를 끄고 각 칸의 한쪽 면에만 그려 중첩을 방지 */
-  #stage .kive-usage-section .kive-usage-table{
-    border-collapse:separate!important;
-    border-spacing:0!important;
-  }
-  #stage .kive-usage-section .kive-usage-table th,
-  #stage .kive-usage-section .kive-usage-table td{
-    border:0!important;
-    border-right:0.25px solid #c45c77!important;
-    border-bottom:0.25px solid #c45c77!important;
-  }
-  /* 표 바깥선은 래퍼가 담당하므로 마지막 열·마지막 행의 내부선은 제거 */
-  #stage .kive-usage-section .kive-usage-table tr > *:last-child{
-    border-right:0!important;
-  }
-  #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
-    border-bottom:0!important;
-  }
-  /* 헤더 흰색 구분선도 오른쪽 한 면에만 아주 얇게 표시 */
-  #stage .kive-usage-section .kive-usage-table thead tr > th{
-    border-right:0.25px solid #fff!important;
-    border-bottom:0.25px solid #c45c77!important;
-    box-shadow:none!important;
-  }
-  #stage .kive-usage-section .kive-usage-table thead tr > th:last-child{
-    border-right:0!important;
-  }
-}
-</style>
-
-
-
-<style id="kive-usage-header-separator-match-internal-lines">
-/* 사용 범위 표 헤더 흰색 세로선: 본문 내부 구분선과 동일한 두께 */
-#stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
-  border-right:0.5px solid #fff!important;
-}
-@media(max-width:768px){
-  #stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
-    border-right:0.25px solid #fff!important;
-  }
-}
-</style>
-
 </body>
 
 
@@ -6001,87 +5879,6 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 </style>
 
 
-<style id="kive-usage-table-unified-border-fix-20261207">
-/* 사용 범위 표: PC·모바일·아트머그에서 동일한 1px 선 사용 */
-#stage .kive-usage-section .kive-usage-table-wrap{
-  display:block!important;
-  width:100%!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-  border:1px solid #c45c77!important;
-  border-radius:14px!important;
-  box-shadow:none!important;
-}
-#stage .kive-usage-section .kive-usage-table{
-  display:table!important;
-  width:100%!important;
-  margin:0!important;
-  table-layout:fixed!important;
-  border:0!important;
-  border-collapse:separate!important;
-  border-spacing:0!important;
-}
-#stage .kive-usage-section .kive-usage-table th,
-#stage .kive-usage-section .kive-usage-table td{
-  box-sizing:border-box!important;
-  border:0!important;
-  border-right:1px solid #c45c77!important;
-  border-bottom:1px solid #c45c77!important;
-  text-align:center!important;
-  vertical-align:middle!important;
-}
-#stage .kive-usage-section .kive-usage-table tr > *:last-child{
-  border-right:0!important;
-}
-#stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
-  border-bottom:0!important;
-}
-#stage .kive-usage-section .kive-usage-table thead th{
-  border-right:1px solid #fff!important;
-  border-bottom:1px solid #c45c77!important;
-}
-#stage .kive-usage-section .kive-usage-table thead th:last-child{
-  border-right:0!important;
-}
-@media(max-width:768px){
-  #stage .kive-usage-section .kive-usage-table{
-    border-collapse:separate!important;
-    border-spacing:0!important;
-  }
-  #stage .kive-usage-section .kive-usage-table th,
-  #stage .kive-usage-section .kive-usage-table td{
-    border-right:1px solid #c45c77!important;
-    border-bottom:1px solid #c45c77!important;
-  }
-  #stage .kive-usage-section .kive-usage-table tr > *:last-child{
-    border-right:0!important;
-  }
-  #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
-    border-bottom:0!important;
-  }
-  #stage .kive-usage-section .kive-usage-table thead th{
-    border-right:1px solid #fff!important;
-    border-bottom:1px solid #c45c77!important;
-  }
-  #stage .kive-usage-section .kive-usage-table thead th:last-child{
-    border-right:0!important;
-  }
-}
-</style>
-
-
-<style id="kive-usage-table-white-separator-thickness-fix-20261207">
-/* 사용 범위 표 헤더의 흰색 세로 구분선: 같은 화면의 내부 격자선 두께와 일치 */
-#stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
-  border-right:0.5px solid #fff!important;
-}
-@media(max-width:768px){
-  #stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
-    border-right:0.25px solid #fff!important;
-  }
-}
-</style>
-
 <style id="kive-notice-close-and-portfolio-viewport-fix">
 /* 공지사항: 닫힐 때 CSS 등장 애니메이션이 높이 축소 모션과 충돌하지 않도록 차단 */
 #stage .kive-notice details[open] .kive-notice-content,
@@ -6154,5 +5951,41 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   animation:none!important;
   transition:none!important;
   transform:none!important;
+}
+</style>
+
+<style id="kive-final-usage-table-and-image-protection-20261207">
+/* 사용 범위 표: 바깥선은 래퍼, 내부 격자선과 헤더 흰색 선은 모두 1px로 통일 */
+#stage .kive-usage-section .kive-usage-table-wrap{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  overflow:hidden!important;border:1px solid #c45c77!important;
+  border-radius:14px!important;box-shadow:none!important;
+}
+#stage .kive-usage-section .kive-usage-table{
+  display:table!important;width:100%!important;margin:0!important;
+  table-layout:fixed!important;border:0!important;
+  border-collapse:separate!important;border-spacing:0!important;text-align:center!important;
+}
+#stage .kive-usage-section .kive-usage-table th,
+#stage .kive-usage-section .kive-usage-table td{
+  box-sizing:border-box!important;border:0!important;
+  border-right:1px solid #c45c77!important;border-bottom:1px solid #c45c77!important;
+  text-align:center!important;vertical-align:middle!important;
+}
+#stage .kive-usage-section .kive-usage-table tr>*:last-child{border-right:0!important}
+#stage .kive-usage-section .kive-usage-table tbody tr:last-child>*{border-bottom:0!important}
+#stage .kive-usage-section .kive-usage-table thead th{
+  border-right:1px solid #fff!important;border-bottom:1px solid #c45c77!important;
+}
+#stage .kive-usage-section .kive-usage-table thead th:last-child{border-right:0!important}
+#stage .kive-usage-section .kive-usage-table tbody th{background:#f8e9ee!important;color:#c45c77!important;font-weight:700!important}
+#stage .kive-usage-section .kive-usage-table tbody td{background:#fff!important;color:#c45c77!important;font-weight:400!important}
+/* 썸네일 및 iframe 내부 확대 이미지: 우클릭 저장 메뉴·드래그·텍스트 선택 방지 */
+#stage .kive-portfolio-panel img,
+#kive-image-viewer img{
+  -webkit-user-select:none!important;user-select:none!important;
+  -webkit-user-drag:none!important;user-drag:none!important;
+  -webkit-touch-callout:none!important;
+  -webkit-tap-highlight-color:transparent!important;
 }
 </style>
