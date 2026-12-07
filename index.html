@@ -5735,3 +5735,39 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   }
 }
 </style>
+
+<style id="kive-mobile-usage-lines-and-price-text-20261207">
+@media (max-width:768px){
+  /* 사용 범위 표: 모든 셀 경계에 분홍색 선을 복구 */
+  #stage .kive-usage-table{
+    border-collapse:collapse!important;
+    border-spacing:0!important;
+  }
+  #stage .kive-usage-table tr > th,
+  #stage .kive-usage-table tr > td{
+    border:1px solid #c45c77!important;
+  }
+  /* 헤더의 방송용·상업용·외주용 사이 구분선은 흰색으로 유지 */
+  #stage .kive-usage-table thead th + th{
+    border-left:1px solid #fff!important;
+  }
+  #stage .kive-usage-table thead th:first-child{
+    border-left:1px solid #c45c77!important;
+  }
+  #stage .kive-usage-table thead th:last-child{
+    border-right:1px solid #c45c77!important;
+  }
+
+  /* 견적 확인: 검은 항목명과 가격을 1px 위로 */
+  #stage .kive-price-options .kive-price-row > .kive-price-label,
+  #stage .kive-price-options .kive-price-row > .kive-price-number{
+    position:relative!important;
+    top:-1px!important;
+  }
+  /* 각 항목 아래 세부 사항도 1px 위로 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;
+    top:-1px!important;
+  }
+}
+</style>
