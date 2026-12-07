@@ -4625,6 +4625,47 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 }
 </style>
 
+
+
+<style id="kive-mobile-only-fixes-20261207">
+@media (max-width:768px){
+  /* 사용 범위 표: 안쪽 선은 얇게, 바깥 테두리는 기존대로 유지 */
+  #stage .kive-usage-table tr > th,
+  #stage .kive-usage-table tr > td{
+    border-width:0.5px!important;
+    border-style:solid!important;
+    border-color:#c45c77!important;
+  }
+
+  /* 헤더의 빈 칸-방송용-상업용-외주용 사이 흰 세로선을 모두 복구 */
+  #stage .kive-usage-table thead th:not(:last-child){
+    border-right:1px solid #fff!important;
+  }
+  #stage .kive-usage-table thead th:not(:first-child){
+    border-left:1px solid #fff!important;
+  }
+
+  /* 한 줄짜리 견적 항목은 네모 체크박스만 1px 아래로 */
+  #stage .kive-price-options .kive-price-row:not(.has-note) input[type="checkbox"]{
+    position:relative!important;
+    top:1px!important;
+  }
+
+  /* 세부 사항이 있는 두 줄 항목: 항목명과 금액은 1px 위 */
+  #stage .kive-price-options .kive-price-row.has-note > .kive-price-label,
+  #stage .kive-price-options .kive-price-row.has-note > .kive-price-number{
+    position:relative!important;
+    top:-1px!important;
+  }
+
+  /* 세부 사항 문구는 2px 위 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;
+    top:-2px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
