@@ -4595,6 +4595,36 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
 </style>
 
+
+<style id="kive-mobile-request-fixes-20261207">
+@media (max-width:768px){
+  /* 달력의 휴무/마감 글씨만 1px 아래로 */
+  #stage .kive-calendar-grid .kive-day .kive-schedule-status-label{
+    position:relative!important;top:1px!important;
+  }
+
+  /* 사용 범위 표 안쪽 구분선을 다시 선명한 1px로 복구 */
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    border-top:1px solid #c45c77!important;
+    border-bottom:1px solid #c45c77!important;
+    border-left:1px solid #c45c77!important;
+    border-right:1px solid #c45c77!important;
+  }
+  /* 헤더의 방송용·상업용 사이 흰 구분선도 복구 */
+  #stage .kive-usage-table thead th{
+    border-left:1px solid #fff!important;
+    border-right:1px solid #fff!important;
+  }
+
+  /* 모바일 견적 확인: 검은 항목명과 금액 글씨만 1px 위로 */
+  #stage .kive-price-options .kive-price-label,
+  #stage .kive-price-options .kive-price-number{
+    position:relative!important;top:-1px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
@@ -5678,6 +5708,30 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   #stage .kive-calendar-guide .kive-guide-item > span:first-child{
     position:relative!important;
     top:1px!important;
+  }
+}
+</style>
+
+<style id="kive-mobile-request-fixes-20261207-final">
+@media (max-width:768px){
+  /* 달력의 휴무/마감 글씨만 1px 아래로 */
+  #stage .kive-calendar-grid .kive-day .kive-schedule-status-label{
+    position:relative!important;top:1px!important;
+  }
+  /* 사용 범위 표 안쪽 줄을 1px로 복구 */
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    border:1px solid #c45c77!important;
+  }
+  /* 헤더의 방송용·상업용 사이 흰 구분선 복구 */
+  #stage .kive-usage-table thead th{
+    border-left:1px solid #fff!important;
+    border-right:1px solid #fff!important;
+  }
+  /* 모바일 견적 확인의 검은 항목명·금액만 1px 위로 */
+  #stage .kive-price-options .kive-price-label,
+  #stage .kive-price-options .kive-price-number{
+    position:relative!important;top:-1px!important;
   }
 }
 </style>
