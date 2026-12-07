@@ -521,14 +521,13 @@ body.owner #stage{padding-bottom:140px}
 </style>
 
 
-<style id="kive-mobile-usage-table-only-fix">
+<style id="kive-usage-table-mobile-corners">
 @media (max-width:768px){
   #stage .kive-usage-table-wrap{
-    display:block!important;
-    overflow:hidden!important;
-    border:1px solid #c45c77!important;
+    border:1px solid var(--kive-main)!important;
     border-radius:14px!important;
-    box-shadow:var(--kive-blur)!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
   }
   #stage .kive-usage-table{
     width:100%!important;
@@ -537,13 +536,6 @@ body.owner #stage{padding-bottom:140px}
     border-collapse:collapse!important;
     border-spacing:0!important;
     table-layout:fixed!important;
-  }
-  #stage .kive-usage-table th,
-  #stage .kive-usage-table td{
-    border:1px solid #c45c77!important;
-    box-sizing:border-box!important;
-    vertical-align:middle!important;
-    text-align:center!important;
   }
   #stage .kive-usage-table tr>*:first-child{border-left:0!important}
   #stage .kive-usage-table tr>*:last-child{border-right:0!important}
