@@ -3591,10 +3591,26 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
   function openViewer(img){
     if(!img||document.body.classList.contains('editing'))return;
+    var imageUrl=img.currentSrc||img.src;
+    var imageAlt=img.alt||'포트폴리오 이미지';
+
+    /* ArtMug에 삽입된 iframe이라면 바깥 페이지에 전체 화면 뷰어를 요청 */
+    if(window.parent&&window.parent!==window){
+      try{
+        window.parent.postMessage({
+          type:'kive-open-image',
+          src:imageUrl,
+          alt:imageAlt
+        },'*');
+        return;
+      }catch(err){}
+    }
+
+    /* GitHub 페이지를 단독으로 열었을 때는 기존 내부 뷰어 사용 */
     lastFocus=document.activeElement;
     previousOverflow=document.body.style.overflow;
-    big.src=img.currentSrc||img.src;
-    big.alt=img.alt||'포트폴리오 이미지';
+    big.src=imageUrl;
+    big.alt=imageAlt;
     viewer.classList.add('open');
     viewer.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';
