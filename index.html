@@ -1789,13 +1789,13 @@ body.owner #stage{padding-bottom:140px}
 #stage .kive-usage-section .kive-usage-table tbody tr:last-child > *{
   border-bottom:0!important;
 }
-/* PC 헤더 열 사이 흰색 구분선을 1px로 확실하게 표시 */
+/* 헤더의 흰색 세로 구분선은 오른쪽 한쪽에만 1px로 표시해 중복 방지 */
+#stage .kive-usage-section .kive-usage-table thead tr > th{
+  border-left:0!important;
+  box-shadow:none!important;
+}
 #stage .kive-usage-section .kive-usage-table thead tr > th:not(:last-child){
   border-right:1px solid #fff!important;
-  box-shadow:inset -1px 0 0 #fff!important;
-}
-#stage .kive-usage-section .kive-usage-table thead tr > th:not(:first-child){
-  border-left:1px solid #fff!important;
 }
 /* 모바일은 기존처럼 텍스트를 1px 위로 유지 */
 @media (max-width:768px){
@@ -1807,13 +1807,7 @@ body.owner #stage{padding-bottom:140px}
     padding:7px 5px 9px!important;
   }
 }
-/* 헤더 열 사이의 흰색 구분선도 정확히 1px */
-#stage .kive-usage-section .kive-usage-table thead th:not(:last-child){
-  border-right:1px solid #fff!important;
-}
-#stage .kive-usage-section .kive-usage-table thead th:not(:first-child){
-  border-left:1px solid #fff!important;
-}
+/* 헤더 흰색 구분선은 위 규칙에서 단일 1px로 처리 */
 #stage .kive-usage-section .kive-usage-table tbody th{
   background:#f8e9ee!important;
   color:#c45c77!important;
