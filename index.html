@@ -2976,30 +2976,44 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'));});
 })();
 
-/* iframe 높이 자동 맞춤: 부모(아트머그) 쪽 스크립트가 있으면 높이를 알려 준다 */
+/* iframe 높이 자동 맞춤: 문서 전체 높이를 부모(아트머그)에 전달 */
 (function(){
   if(window.parent===window)return;
   var stage=document.getElementById('stage');
   if(!stage)return;
-  var last=-1;
-  function send(force){
-    var h=Math.max(stage.scrollHeight||0,stage.offsetHeight||0,Math.ceil(stage.getBoundingClientRect().height)||0);
-    if(!force&&h===last)return;
-    last=h;
-    try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
+  var last=-1, raf=0;
+  function getHeight(){
+    var d=document.documentElement, b=document.body;
+    return Math.ceil(Math.max(
+      stage.scrollHeight||0, stage.offsetHeight||0,
+      d.scrollHeight||0, d.offsetHeight||0,
+      b.scrollHeight||0, b.offsetHeight||0,
+      stage.getBoundingClientRect().height||0
+    ));
   }
-  window.addEventListener('message',function(e){
-    if(e.source!==window.parent||!e.data)return;
-    if(e.data.type==='kive-ack'){document.documentElement.classList.add('kive-auto');send(true);}
-  });
-  if(window.ResizeObserver)new ResizeObserver(function(){send(false);}).observe(stage);
-  window.addEventListener('load',function(){send(true);});
-  window.addEventListener('resize',function(){send(false);});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){send(false);});
-  setInterval(function(){send(false);},1000);
-  send(true);
+  function send(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(function(){
+      raf=0;
+      var h=Math.max(100,getHeight());
+      if(h===last)return;
+      last=h;
+      try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
+    });
+  }
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(send);
+    ro.observe(stage);
+    ro.observe(document.body);
+    ro.observe(document.documentElement);
+  }
+  window.addEventListener('load',send,{once:true});
+  window.addEventListener('resize',send,{passive:true});
+  window.addEventListener('orientationchange',send,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(send);
+  document.addEventListener('DOMContentLoaded',send,{once:true});
+  send();
 })();
-
 </script>
 
 <script id="kive-multiselect-estimator-v19">
@@ -4880,21 +4894,19 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
 
 
-<style id="kive-mobile-single-page-scroll-20261207">
-/* The embedded page should expand to its content height so ArtMug owns vertical scrolling. */
-html,
-html.kive-auto,
-html.kive-auto body,
-body {
-  height: auto !important;
-  min-height: 0 !important;
-  overflow: visible !important;
+<style id="kive-mobile-single-page-scroll-final">
+/* iframe 문서 자체에 별도 스크롤 영역을 만들지 않고, 전체 문서 높이를 부모에 전달 */
+html, body, #stage {
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:auto!important;
+  touch-action:pan-y!important;
 }
-#stage {
-  height: auto !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-}
+#stage { width:100%!important; }
 </style>
 </body>
 
@@ -6172,5 +6184,15 @@ body {
   animation:none!important;
   transition:none!important;
   transform:none!important;
+}
+</style>
+
+
+<style id="kive-usage-header-white-line-exact-match-final">
+/* 헤더 흰색 세로선은 본문 내부 격자선(1px)과 정확히 같은 두께 */
+#stage .kive-usage-section .kive-usage-table thead tr > th:not(:last-child){
+  border-right:1px solid #fff!important;
+  box-shadow:none!important;
+  outline:0!important;
 }
 </style>
