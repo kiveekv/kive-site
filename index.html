@@ -1745,6 +1745,32 @@ body.owner #stage{padding-bottom:140px}
 }
 </style>
 
+
+<style id="kive-mobile-final-request-20261207">
+@media (max-width:768px){
+  /* 사용 범위 표: PC와 같은 분홍색 1px 격자선, 헤더에도 흰 구분선 없음 */
+  #stage .kive-usage-table{
+    border-collapse:collapse!important;
+    border-spacing:0!important;
+  }
+  #stage .kive-usage-table th,
+  #stage .kive-usage-table td{
+    border:1px solid var(--kive-main)!important;
+  }
+  #stage .kive-usage-table thead th,
+  #stage .kive-usage-table thead th + th,
+  #stage .kive-usage-table thead th:first-child,
+  #stage .kive-usage-table thead th:last-child{
+    border-left:1px solid var(--kive-main)!important;
+    border-right:1px solid var(--kive-main)!important;
+  }
+  /* 세부 설명만 시각적으로 1px 위로: 주변 요소와 선의 위치는 유지 */
+  #stage .kive-price-options .kive-price-note{
+    position:relative!important;
+    top:-1px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="stage"></div>
