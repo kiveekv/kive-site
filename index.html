@@ -4780,59 +4780,36 @@ age .kive-price-options .kive-price-note{
 </style>
 
 </body>
-<style id="kive-table-copied-from-source-final">
-#stage .kive-usage-table-wrap{
-  display:block!important;
-  overflow:hidden!important;
-  box-sizing:border-box!important;
-  border:1px solid #c45c77!important;
-  border-radius:14px!important;
+
+<style id="kive-usage-table-final-override-20261207">
+/* 사용 범위 표 전용: 문서 끝에서 기존 중복 CSS보다 우선 적용 */
+#stage .kive-usage-section .kive-usage-table-wrap{
+  display:block!important; box-sizing:border-box!important; overflow:hidden!important;
+  width:100%!important; border:1px solid #c45c77!important; border-radius:14px!important;
   box-shadow:none!important;
 }
-#stage .kive-usage-table{
-  width:100%!important;
-  margin:0!important;
-  border:0!important;
-  border-collapse:separate!important;
-  border-spacing:0!important;
-  table-layout:fixed!important;
-  text-align:center!important;
-  font-size:14px!important;
-  color:#c45c77!important;
+#stage .kive-usage-section .kive-usage-table{
+  display:table!important; width:100%!important; margin:0!important;
+  table-layout:fixed!important; border:0!important; border-collapse:separate!important;
+  border-spacing:0!important; text-align:center!important;
 }
-#stage .kive-usage-table th,
-#stage .kive-usage-table td{
-  box-sizing:border-box!important;
-  height:38px!important;
-  padding:8px 5px 6px!important;
-  border:0!important;
-  border-right:0.5px solid #c45c77!important;
+#stage .kive-usage-section .kive-usage-table th,
+#stage .kive-usage-section .kive-usage-table td{
+  box-sizing:border-box!important; height:38px!important;
+  padding:8px 5px 6px!important; /* 텍스트 기준선 1px 위 */
+  border:0!important; border-right:0.5px solid #c45c77!important;
   border-bottom:0.5px solid #c45c77!important;
-  text-align:center!important;
-  vertical-align:middle!important;
-  line-height:1.25!important;
+  text-align:center!important; vertical-align:middle!important; line-height:1.25!important;
+  font-size:14px!important;
 }
-#stage .kive-usage-table tr>*:first-child{border-left:0!important}
-#stage .kive-usage-table tr:first-child>*{border-top:0!important}
-#stage .kive-usage-table tr>*:last-child{border-right:0!important}
-#stage .kive-usage-table tbody tr:last-child>*{border-bottom:0!important}
-#stage .kive-usage-table thead th{
-  height:40px!important;
-  padding:9px 5px 7px!important;
-  background:#c45c77!important;
-  color:#fff!important;
-  font-weight:700!important;
+#stage .kive-usage-section .kive-usage-table tr>*:last-child{border-right:0!important}
+#stage .kive-usage-section .kive-usage-table tbody tr:last-child>*{border-bottom:0!important}
+#stage .kive-usage-section .kive-usage-table thead th{
+  height:40px!important; padding:9px 5px 7px!important;
+  background:#c45c77!important; color:#fff!important; font-weight:700!important;
 }
-#stage .kive-usage-table tbody th{
-  background:#f8e9ee!important;
-  color:#c45c77!important;
-  font-weight:700!important;
-}
-#stage .kive-usage-table tbody td{
-  background:#fff!important;
-  color:#c45c77!important;
-  font-weight:400!important;
-}
+#stage .kive-usage-section .kive-usage-table tbody th{background:#f8e9ee!important;color:#c45c77!important;font-weight:700!important}
+#stage .kive-usage-section .kive-usage-table tbody td{background:#fff!important;color:#c45c77!important;font-weight:400!important}
 </style>
 </html>
 
