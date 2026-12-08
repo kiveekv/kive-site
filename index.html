@@ -6487,3 +6487,52 @@ html,body{overscroll-behavior-y:auto}
 
 </body>
 </html>
+
+
+<style id="kive-psd-divider-corrected-20261208">
+/* 스케줄표/다시보기: 작업물 행과 PSD 설명 사이 선은 제거하고, PSD 설명 아래 구분선은 복구 */
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target {
+  border-top: 0 !important;
+  border-bottom: 1px solid #EADDE1 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+</style>
+<script id="kive-psd-divider-corrected-runtime-20261208">
+(function(){
+  var root=document.getElementById('stage');
+  if(!root)return;
+  function apply(){
+    root.querySelectorAll('.kive-price-options .kive-price-row').forEach(function(row){
+      var label=row.querySelector('.kive-price-label');
+      var name=label?(label.textContent||'').replace(/\s+/g,' ').trim():'';
+      if(!/스케줄표|다시보기\s*썸네일/.test(name))return;
+      row.classList.add('kive-psd-divider-target');
+      row.style.setProperty('border-bottom','0','important');
+      row.style.setProperty('box-shadow','none','important');
+      var note=row.nextElementSibling;
+      if(note&&note.classList.contains('kive-price-note')&&/PSD|기본\s*제공/.test(note.textContent||'')){
+        note.classList.add('kive-psd-divider-target');
+        note.style.setProperty('border-top','0','important');
+        note.style.setProperty('border-bottom','1px solid #EADDE1','important');
+        note.style.setProperty('box-shadow','none','important');
+      }
+    });
+  }
+  apply();
+  if(window.MutationObserver){
+    var queued=false;
+    var observer=new MutationObserver(function(){
+      if(queued)return;queued=true;
+      requestAnimationFrame(function(){queued=false;apply();});
+    });
+    observer.observe(root,{subtree:true,childList:true,characterData:true});
+  }
+  document.addEventListener('change',apply,true);
+})();
+</script>
