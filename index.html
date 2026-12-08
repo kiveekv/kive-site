@@ -2660,7 +2660,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       if(!item||typeof item!=='object')item={label:String(item||''),price:0};
       var name=itemName(item),amount=moneyValue(pick(item,['price','amount','cost','value'],'0'));
       var note=itemDescription(item);
-      var label=document.createElement('label');label.className='kive-price-row'+(note?' has-note':'');
+      var label=document.createElement('label');label.className='kive-price-row'+(note?' has-note':'')+(type==='base'&&/스케줄표/.test(name)?' kive-base-schedule-row':'')+(type==='base'&&/다시보기\s*썸네일/.test(name)?' kive-base-replay-row':'');
       label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:'+((note||(type==='base'&&/스케줄표|다시보기\s*썸네일/.test(name)))?'0;padding-bottom:5px':'1px solid #F0EAEC')+';';
       var left=document.createElement('span');left.className='kive-price-label';left.style.cssText='display:flex;align-items:center;gap:9px;color:#40363A;font-size:12px;';
       var input=document.createElement('input');input.type='checkbox';input.style.accentColor='#81354B';input.value=String(amount);
@@ -3081,43 +3081,76 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'));});
 })();
 
-/* iframe 높이 자동 맞춤: 문서 전체 높이를 부모(아트머그)에 전달 */
+/* iframe 높이 자동 맞춤: 콘텐츠가 열리고 닫히거나 동적으로 바뀔 때마다 부모(아트머그)에 실제 높이를 전달 */
 (function(){
   if(window.parent===window)return;
   var stage=document.getElementById('stage');
   if(!stage)return;
-  var last=-1, raf=0;
+  var last=-1, raf=0, burstPending=false;
+
   function getHeight(){
     var d=document.documentElement, b=document.body;
+    var rect=stage.getBoundingClientRect();
+    var stageBottom=Math.ceil(rect.bottom + (window.pageYOffset || d.scrollTop || b.scrollTop || 0));
     return Math.ceil(Math.max(
-      stage.scrollHeight||0, stage.offsetHeight||0,
-      d.scrollHeight||0, d.offsetHeight||0,
-      b.scrollHeight||0, b.offsetHeight||0,
-      stage.getBoundingClientRect().height||0
+      stage.scrollHeight||0,
+      stage.offsetHeight||0,
+      stageBottom||0,
+      d.scrollHeight||0,
+      b.scrollHeight||0
     ));
   }
+
+  function sendNow(){
+    raf=0;
+    var h=Math.max(100,getHeight());
+    if(h===last)return;
+    last=h;
+    try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
+  }
+
   function send(){
     if(raf)cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(function(){
-      raf=0;
-      var h=Math.max(100,getHeight());
-      if(h===last)return;
-      last=h;
-      try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
+    raf=requestAnimationFrame(sendNow);
+  }
+
+  /* 공지사항 펼침 애니메이션처럼 높이가 연속해서 변하는 동안에도
+     중간/최종 높이를 부모에 전달해 iframe 내부 스크롤이 남지 않게 한다. */
+  function sendAfterLayout(){
+    send();
+    if(burstPending)return;
+    burstPending=true;
+    [80,180,320,520,850,1200].forEach(function(ms,index){
+      setTimeout(function(){
+        send();
+        if(index===5)burstPending=false;
+      },ms);
     });
   }
+
   if(window.ResizeObserver){
     var ro=new ResizeObserver(send);
     ro.observe(stage);
     ro.observe(document.body);
     ro.observe(document.documentElement);
   }
-  window.addEventListener('load',send,{once:true});
-  window.addEventListener('resize',send,{passive:true});
-  window.addEventListener('orientationchange',send,{passive:true});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(send);
-  document.addEventListener('DOMContentLoaded',send,{once:true});
-  send();
+
+  /* DOM 내용/열림 상태/애니메이션 인라인 높이 변경 감지 */
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(){sendAfterLayout();});
+    mo.observe(stage,{subtree:true,childList:true,attributes:true,attributeFilter:['open','style','class','hidden']});
+  }
+
+  stage.addEventListener('toggle',sendAfterLayout,true);
+  stage.addEventListener('transitionend',sendAfterLayout,true);
+  stage.addEventListener('animationend',sendAfterLayout,true);
+  stage.addEventListener('load',send,true);
+  window.addEventListener('load',sendAfterLayout,{once:true});
+  window.addEventListener('resize',sendAfterLayout,{passive:true});
+  window.addEventListener('orientationchange',sendAfterLayout,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sendAfterLayout);
+  document.addEventListener('DOMContentLoaded',sendAfterLayout,{once:true});
+  sendAfterLayout();
 })();
 </script>
 
@@ -6323,6 +6356,32 @@ html,body{overscroll-behavior-y:auto}
 /* ArtMug 부모 페이지에 전체 화면 확대를 위임하므로 iframe 내부 확대창은 기본적으로 숨김 */
 #kive-image-viewer{touch-action:pan-x pan-y}
 #kive-image-viewer.open{display:flex!important}
+</style>
+
+<style id="kive-remove-only-schedule-replay-note-top-lines-20261208">
+/* 기본 작업의 스케줄표·다시보기 썸네일 행 아래에 잘못 겹쳐 보이는 선만 제거 */
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3),
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5),
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row,
+#stage .kive-price-options .kive-price-row.kive-base-replay-row{
+  border-bottom:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  background-image:none!important;
+}
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3)::before,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3)::after,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5)::before,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5)::after,
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::before,
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::after,
+#stage .kive-price-options .kive-price-row.kive-base-replay-row::before,
+#stage .kive-price-options .kive-price-row.kive-base-replay-row::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
 </style>
 </body>
 </html>
