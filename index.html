@@ -6346,21 +6346,20 @@ html,body{overscroll-behavior-y:auto}
 #kive-image-viewer.open{display:flex!important}
 </style>
 
-<style id="kive-targeted-estimate-fixes-20261208">
-/* 스케줄표/다시보기의 PSD 설명 아래 선만 제거하고, 항목 행의 정상 구분선은 유지 */
-#stage .kive-price-options .kive-price-note.kive-psd-divider-target{
-  border-bottom:0!important;
-  box-shadow:none!important;
-  background-image:none!important;
+<style id="kive-precise-estimate-adjustments-20261208">
+/* 스케줄표·다시보기: PSD 설명 문구 바로 아래(다음 작업물 이름과 맞닿는 곳)의 선만 제거 */
+#stage .kive-price-options .kive-price-row.kive-psd-note-target + .kive-price-note {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
 }
-/* 치지직 배너의 체크박스·항목명·가격·설명만 함께 1px 위로 이동 */
-#stage .kive-price-options .kive-price-row.kive-chzzk-one-px,
-#stage .kive-price-options .kive-price-note.kive-chzzk-one-px{
-  position:relative!important;
-  top:-1px!important;
+/* 치지직 배너는 행 전체가 아니라 '기본 4개' 세부 설명만 1px 위로 */
+#stage .kive-price-options .kive-price-note.kive-chzzk-note-target {
+  position: relative !important;
+  top: -1px !important;
 }
 </style>
-<script id="kive-targeted-estimate-runtime-20261208">
+<script id="kive-precise-estimate-adjustments-runtime-20261208">
 (function(){
   var root=document.getElementById('stage');
   if(!root)return;
@@ -6368,36 +6367,28 @@ html,body{overscroll-behavior-y:auto}
     root.querySelectorAll('.kive-price-options .kive-price-row').forEach(function(row){
       var label=row.querySelector('.kive-price-label');
       var name=label?(label.textContent||'').replace(/\s+/g,' ').trim():'';
-      var next=row.nextElementSibling;
-      if(/스케줄표|다시보기\s*썸네일/.test(name)){
-        if(next&&next.classList.contains('kive-price-note')){
-          var noteText=(next.textContent||'').replace(/\s+/g,' ').trim();
-          if(/PSD|기본\s*제공/.test(noteText)){
-            next.classList.add('kive-psd-divider-target');
-            next.style.setProperty('border-bottom','0','important');
-            next.style.removeProperty('border-top');
-          }
+      var note=row.nextElementSibling;
+      if(/스케줄표/.test(name)||/다시보기\s*썸네일/.test(name)){
+        row.classList.add('kive-psd-note-target');
+        if(note&&note.classList.contains('kive-price-note')&&/PSD|기본\s*제공/i.test(note.textContent||'')){
+          note.style.setProperty('border-bottom','0','important');
+          note.style.setProperty('box-shadow','none','important');
         }
       }
-      if(/치지직\s*배너/.test(name)){
-        row.classList.add('kive-chzzk-one-px');
-        row.style.setProperty('position','relative','important');
-        row.style.setProperty('top','-1px','important');
-        if(next&&next.classList.contains('kive-price-note')){
-          next.classList.add('kive-chzzk-one-px');
-          next.style.setProperty('position','relative','important');
-          next.style.setProperty('top','-1px','important');
-        }
+      if(/치지직\s*배너/.test(name)&&note&&note.classList.contains('kive-price-note')){
+        note.classList.add('kive-chzzk-note-target');
+        note.style.setProperty('position','relative','important');
+        note.style.setProperty('top','-1px','important');
       }
     });
   }
   apply();
   if(window.MutationObserver){
-    var pending=false;
+    var queued=false;
     var observer=new MutationObserver(function(){
-      if(pending)return;
-      pending=true;
-      requestAnimationFrame(function(){pending=false;apply();});
+      if(queued)return;
+      queued=true;
+      requestAnimationFrame(function(){queued=false;apply();});
     });
     observer.observe(root,{subtree:true,childList:true,characterData:true});
   }
