@@ -3608,19 +3608,9 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     var imageUrl=img.currentSrc||img.src;
     var imageAlt=img.alt||'포트폴리오 이미지';
 
-    /* ArtMug에 삽입된 iframe이라면 바깥 페이지에 전체 화면 뷰어를 요청 */
-    if(window.parent&&window.parent!==window){
-      try{
-        window.parent.postMessage({
-          type:'kive-open-image',
-          src:imageUrl,
-          alt:imageAlt
-        },'*');
-        return;
-      }catch(err){}
-    }
+    /* ArtMug iframe 내부에서 직접 뷰어를 열어 부모 페이지의
+       미처리 postMessage 때문에 이미지가 멈추는 문제를 방지 */
 
-    /* GitHub 페이지를 단독으로 열었을 때는 기존 내부 뷰어 사용 */
     lastFocus=document.activeElement;
     previousOverflow=document.body.style.overflow;
     big.src=imageUrl;
@@ -6195,4 +6185,25 @@ html, body, #stage {
   box-shadow:none!important;
   outline:0!important;
 }
+</style>
+
+
+<style id="kive-image-viewer-iframe-fix-20261208">
+/* 이미지 확대는 iframe 안에서 열고 닫으며, 확대 상태에서 배경만 잠금 */
+#kive-image-viewer{
+  position:fixed!important;inset:0!important;
+  width:100%!important;height:100%!important;height:100dvh!important;
+  z-index:2147483000!important;
+  padding:14px!important;box-sizing:border-box!important;
+  overflow:hidden!important;overscroll-behavior:contain!important;
+  touch-action:pan-x pan-y!important;
+}
+#kive-image-viewer img{
+  max-width:calc(100vw - 28px)!important;
+  max-height:calc(100dvh - 72px)!important;
+  width:auto!important;height:auto!important;
+  object-fit:contain!important;
+}
+#kive-image-viewer button{z-index:1!important;touch-action:manipulation!important}
+html,body{overscroll-behavior-y:auto}
 </style>
