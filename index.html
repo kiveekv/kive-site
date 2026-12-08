@@ -6346,28 +6346,109 @@ html,body{overscroll-behavior-y:auto}
 #kive-image-viewer.open{display:flex!important}
 </style>
 
-<style id="kive-psd-divider-position-correction-20261208">
-/* 스케줄표·다시보기: 항목 행 아래(PSD 설명 위)의 선은 제거하고,
-   PSD 설명 아래(다음 작업물 이름 위)에만 1px 구분선을 표시 */
+<style id="kive-remove-only-schedule-replay-note-top-lines-20261208">
+/* 기본 작업의 스케줄표·다시보기 썸네일 행 아래에 잘못 겹쳐 보이는 선만 제거 */
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3),
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5),
 #stage .kive-price-options .kive-price-row.kive-base-schedule-row,
 #stage .kive-price-options .kive-price-row.kive-base-replay-row{
   border-bottom:0!important;
   box-shadow:none!important;
+  outline:0!important;
   background-image:none!important;
 }
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3)::before,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(3)::after,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5)::before,
+#stage .kive-price-options > .kive-price-group:first-child > label.kive-price-row:nth-of-type(5)::after,
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::before,
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::after,
+#stage .kive-price-options .kive-price-row.kive-base-replay-row::before,
+#stage .kive-price-options .kive-price-row.kive-base-replay-row::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>
+
+<style id="kive-psd-note-divider-final-fix-20261208">
+/* 기본 작업 중 스케줄표/다시보기 썸네일의 PSD 설명 바로 위·아래에 겹쳐 보이는 선만 제거 */
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target,
 #stage .kive-price-options .kive-price-note.kive-psd-divider-target{
   border-top:0!important;
-  border-bottom:1px solid #F0EAEC!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  background-image:none!important;
+}
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target::before,
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target::after,
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target::before,
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target::after{
+  content:none!important;display:none!important;border:0!important;box-shadow:none!important;
+}
+</style>
+<script id="kive-psd-note-divider-runtime-fix-20261208">
+(function(){
+  var root=document.getElementById('stage');
+  if(!root)return;
+  function clean(){
+    root.querySelectorAll('.kive-price-options .kive-price-row').forEach(function(row){
+      var label=row.querySelector('.kive-price-label');
+      var text=label?(label.textContent||'').replace(/\s+/g,' ').trim():'';
+      var isTarget=/스케줄표|다시보기\s*썸네일/.test(text);
+      if(!isTarget)return;
+      row.classList.add('kive-psd-divider-target');
+      row.style.setProperty('border-top','0','important');
+      row.style.setProperty('border-bottom','0','important');
+      row.style.setProperty('box-shadow','none','important');
+      var next=row.nextElementSibling;
+      if(next&&next.classList.contains('kive-price-note')){
+        var noteText=(next.textContent||'').replace(/\s+/g,' ').trim();
+        if(/PSD|기본\s*제공/.test(noteText)){
+          next.classList.add('kive-psd-divider-target');
+          next.style.setProperty('border-top','0','important');
+          next.style.setProperty('border-bottom','0','important');
+          next.style.setProperty('box-shadow','none','important');
+        }
+      }
+    });
+  }
+  clean();
+  if(window.MutationObserver){
+    var pending=false;
+    var observer=new MutationObserver(function(){
+      if(pending)return;
+      pending=true;
+      requestAnimationFrame(function(){pending=false;clean();});
+    });
+    observer.observe(root,{subtree:true,childList:true,characterData:true});
+  }
+  document.addEventListener('change',clean,true);
+})();
+</script>
+
+
+<style id="kive-final-requested-price-adjustments-20261208">
+/* 스케줄표 행과 PSD 설명 사이에 생기는 중간 선만 제거 */
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row{
+  border-bottom:0!important;
   box-shadow:none!important;
   background-image:none!important;
 }
-/* 치지직 배너의 '기본 4개' 설명만 1px 위로. 레이아웃 공간은 유지 */
-#stage .kive-price-options .kive-price-note.kive-chzzk-note-nudge{
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::before,
+#stage .kive-price-options .kive-price-row.kive-base-schedule-row::after{
+  content:none!important;display:none!important;border:0!important;box-shadow:none!important;
+}
+/* 치지직 배너: 체크박스·항목명·가격 행과 기본 4개 설명을 한 묶음으로 1px 위로 이동 */
+#stage .kive-price-options .kive-price-row.kive-chzzk-row,
+#stage .kive-price-options .kive-price-note.kive-chzzk-note{
   position:relative!important;
   top:-1px!important;
 }
 </style>
-<script id="kive-psd-divider-position-runtime-20261208">
+<script id="kive-final-requested-price-adjustments-runtime-20261208">
 (function(){
   var root=document.getElementById('stage');
   if(!root)return;
@@ -6375,37 +6456,28 @@ html,body{overscroll-behavior-y:auto}
     root.querySelectorAll('.kive-price-options .kive-price-row').forEach(function(row){
       var label=row.querySelector('.kive-price-label');
       var name=label?(label.textContent||'').replace(/\s+/g,' ').trim():'';
-      var isSchedule=/스케줄표/.test(name);
-      var isReplay=/다시보기\s*썸네일/.test(name);
-      var isChzzk=/치지직\s*배너/.test(name);
-      if(isSchedule||isReplay){
+      if(/스케줄표/.test(name)){
+        row.classList.add('kive-base-schedule-row');
         row.style.setProperty('border-bottom','0','important');
         row.style.setProperty('box-shadow','none','important');
-        var note=row.nextElementSibling;
-        if(note&&note.classList.contains('kive-price-note')&&/PSD|기본\s*제공/.test((note.textContent||''))){
-          note.classList.add('kive-psd-divider-target');
-          note.style.setProperty('border-top','0','important');
-          note.style.setProperty('border-bottom','1px solid #F0EAEC','important');
-          note.style.setProperty('box-shadow','none','important');
-        }
+        row.style.setProperty('background-image','none','important');
       }
-      if(isChzzk){
-        var chzzkNote=row.nextElementSibling;
-        if(chzzkNote&&chzzkNote.classList.contains('kive-price-note')&&/기본\s*4개/.test(chzzkNote.textContent||'')){
-          chzzkNote.classList.add('kive-chzzk-note-nudge');
-          chzzkNote.style.setProperty('position','relative','important');
-          chzzkNote.style.setProperty('top','-1px','important');
+      if(/치지직\s*배너/.test(name)){
+        row.classList.add('kive-chzzk-row');
+        var note=row.nextElementSibling;
+        if(note&&note.classList.contains('kive-price-note')&&/기본\s*4개/.test(note.textContent||'')){
+          note.classList.add('kive-chzzk-note');
         }
       }
     });
   }
   apply();
   if(window.MutationObserver){
-    var pending=false;
+    var queued=false;
     var observer=new MutationObserver(function(){
-      if(pending)return;
-      pending=true;
-      requestAnimationFrame(function(){pending=false;apply();});
+      if(queued)return;
+      queued=true;
+      requestAnimationFrame(function(){queued=false;apply();});
     });
     observer.observe(root,{subtree:true,childList:true,characterData:true});
   }
