@@ -2616,6 +2616,109 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     if(title){title.style.width='180px';title.style.maxWidth='calc(100vw - 32px)';title.style.whiteSpace='nowrap';title.style.textAlign='center';title.style.alignSelf='center';}
     var logoImage=match.querySelector('img');if(logoImage){logoImage.style.width=(window.innerWidth<=768?'125px':'190px');logoImage.style.alignSelf='center';}
   }
+  function pick(obj,keys,fallback){
+    for(var i=0;i<keys.length;i++){var v=obj&&obj[keys[i]];if(v!==undefined&&v!==null&&v!=='')return v;}
+    return fallback;
+  }
+  function textLines(value){
+    if(Array.isArray(value))return value.map(function(v){return String(v==null?'':v);}).filter(Boolean);
+    if(value&&typeof value==='object')return Object.keys(value).map(function(k){return String(value[k]||'');}).filter(Boolean);
+    return String(value==null?'':value).split(/\r?\n/).filter(Boolean);
+  }
+  function renderNotices(data){
+    if(!Array.isArray(data.notices)||!data.notices.length)return;
+    var host=root.querySelector('.kive-notice');if(!host)return;
+    var intro=root.querySelector('.kive-notice-intro');
+    if(intro&&data.noticesIntro!==undefined)intro.textContent=String(data.noticesIntro||'');
+    host.innerHTML='';
+    data.notices.forEach(function(item){
+      if(!item||typeof item!=='object')item={title:String(item||''),body:''};
+      var title=pick(item,['title','label','name'],'공지사항');
+      var body=pick(item,['lines','body','content','description','text'],'');
+      var details=document.createElement('details');details.style.position='relative';details.style.borderBottom='1px solid #E8DDE1';
+      var summary=document.createElement('summary');summary.style.cssText='display:block;position:relative;padding:17px 35px 17px 16px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;color:#81354B;';
+      var titleSpan=document.createElement('span');titleSpan.className='kive-notice-title';titleSpan.textContent=String(title);summary.appendChild(titleSpan);
+      var arrow=document.createElement('span');arrow.className='kive-summary-arrow';arrow.style.cssText='position:absolute;right:18px;top:24px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #81354B;display:block;';summary.appendChild(arrow);
+      var content=document.createElement('div');content.className='kive-notice-content';content.style.cssText='padding:0 16px 18px;color:#62565A;font-size:12px;line-height:1.85;';
+      var openArrow=document.createElement('span');openArrow.className='kive-arrow-open';openArrow.style.cssText='position:absolute;right:14px;top:18px;width:20px;height:20px;background:#fff;pointer-events:none;display:block;';
+      var innerArrow=document.createElement('span');innerArrow.style.cssText='position:absolute;left:4px;top:6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:7px solid #81354B;display:block;';openArrow.appendChild(innerArrow);content.appendChild(openArrow);
+      textLines(body).forEach(function(line){var p=document.createElement('p');p.style.margin='0 0 8px';p.textContent=line;content.appendChild(p);});
+      details.appendChild(summary);details.appendChild(content);host.appendChild(details);
+    });
+  }
+  function moneyValue(value){
+    if(typeof value==='number')return value;
+    var n=Number(String(value==null?'':value).replace(/[^0-9.-]/g,''));return isFinite(n)?n:0;
+  }
+  function formatWon(value){return Math.round(value).toLocaleString('ko-KR')+'원';}
+  function itemName(item){return String(pick(item,['label','name','title','text','id'],'항목'));}
+  function itemDescription(item){return textLines(pick(item,['description','hint','note','lines','body','detail'],'')).join('\n');}
+  function makePriceGroup(title,items,type){
+    var group=document.createElement('div');group.className='kive-price-group';group.style.marginBottom='25px';
+    var heading=document.createElement('div');heading.className='kive-price-group-title';heading.style.cssText='margin-bottom:9px;color:#81354B;font-size:13px;font-weight:800;';heading.textContent=title;group.appendChild(heading);
+    (items||[]).forEach(function(item,index){
+      if(!item||typeof item!=='object')item={label:String(item||''),price:0};
+      var name=itemName(item),amount=moneyValue(pick(item,['price','amount','cost','value'],'0'));
+      var note=itemDescription(item);
+      var label=document.createElement('label');label.className='kive-price-row'+(note?' has-note':'');
+      label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:'+(note?'0;padding-bottom:5px':'1px solid #F0EAEC')+';';
+      var left=document.createElement('span');left.className='kive-price-label';left.style.cssText='display:flex;align-items:center;gap:9px;color:#40363A;font-size:12px;';
+      var input=document.createElement('input');input.type='checkbox';input.style.accentColor='#81354B';input.value=String(amount);
+      if(type==='base'){input.name='kive-base';input.addEventListener('change',updateEstimate);}
+      else{input.className='kive-extra';input.addEventListener('change',updateEstimate);}
+      left.appendChild(input);var labelText=document.createElement('span');labelText.textContent=name;left.appendChild(labelText);label.appendChild(left);
+      var price=document.createElement('span');price.className='kive-price-number';price.style.cssText='flex-shrink:0;color:#81354B;font-size:12px;font-weight:800;';price.textContent=(type==='extra'?'+':'')+formatWon(amount);label.appendChild(price);group.appendChild(label);
+      if(note){var desc=document.createElement('div');desc.className='kive-price-note';desc.style.cssText='margin:-5px 0 8px;padding:0 0 9px 30px;border-bottom:1px solid #F0EAEC;color:#9B8C92;text-align:left;width:100%;box-sizing:border-box;font-size:10px;line-height:1.5;white-space:pre-line;';desc.textContent=note;group.appendChild(desc);}
+    });
+    return group;
+  }
+  function updateEstimate(){
+    var base=root.querySelector('input[name="kive-base"]:checked');
+    var purpose=root.querySelector('input[name="kive-purpose"]:checked');
+    var extras=[].slice.call(root.querySelectorAll('.kive-extra:checked'));
+    var basePrice=base?moneyValue(base.value):0,extraPrice=extras.reduce(function(sum,input){return sum+moneyValue(input.value);},0);
+    var multiplier=purpose?moneyValue(purpose.value):1;
+    var baseName=base?(base.parentElement.textContent||'').trim():'-';
+    var extraNames=extras.map(function(input){return (input.parentElement.textContent||'').trim();});
+    function put(id,value){var el=root.querySelector('#'+id);if(el)el.textContent=value;}
+    put('kiveBaseName',baseName);put('kiveExtraNames',extraNames.length?extraNames.join(', '):'-');
+    put('kiveBasePrice',formatWon(basePrice));put('kiveExtraPrice',formatWon(extraPrice));put('kiveTotal',formatWon((basePrice+extraPrice)*multiplier));
+    if(purpose)put('kivePurposeText',purpose.getAttribute('data-text')||purpose.parentElement.textContent.trim());
+  }
+  function renderPrices(data){
+    var prices=data.prices;if(!prices||typeof prices!=='object')return;
+    var hasBase=Array.isArray(prices.base)&&prices.base.length;
+    var hasExtra=Array.isArray(prices.extra)&&prices.extra.length;
+    var hasPurpose=Array.isArray(prices.purposes)&&prices.purposes.length;
+    if(!hasBase&&!hasExtra&&!hasPurpose)return;
+    var host=root.querySelector('.kive-price-options');if(!host)return;
+    var oldGroups=host.querySelectorAll('.kive-price-group');
+    var baseClone=oldGroups[0]?oldGroups[0].cloneNode(true):null;
+    var extraClone=oldGroups[1]?oldGroups[1].cloneNode(true):null;
+    var oldPurpose=host.querySelector('.kive-purpose');var purposeGroup=oldPurpose?oldPurpose.closest('.kive-price-group'):null;
+    var purposeClone=purposeGroup?purposeGroup.cloneNode(true):null;
+    host.innerHTML='';
+    if(hasBase)host.appendChild(makePriceGroup('기본 작업',prices.base,'base'));else if(baseClone)host.appendChild(baseClone);
+    if(hasExtra)host.appendChild(makePriceGroup('추가 옵션',prices.extra,'extra'));else if(extraClone)host.appendChild(extraClone);
+    if(hasPurpose){
+      var pg=document.createElement('div');pg.className='kive-price-group';pg.style.marginBottom='25px';
+      var ph=document.createElement('div');ph.className='kive-price-group-title';ph.style.cssText='margin-bottom:9px;color:#81354B;font-size:13px;font-weight:800;';ph.textContent='사용 목적';pg.appendChild(ph);
+      var choices=document.createElement('div');choices.className='kive-purpose';choices.style.cssText='display:flex;flex-wrap:wrap;gap:8px;';
+      prices.purposes.forEach(function(item,index){
+        if(!item||typeof item!=='object')item={label:String(item||''),multiplier:index+1};
+        var label=document.createElement('label');label.style.cursor='pointer';
+        var multiplier=moneyValue(pick(item,['multiplier','value','price'],'1'))||1;
+        var text=String(pick(item,['text','label','name','title'],'사용 목적'));
+        if(!/[×xX]\s*\d/.test(text))text+=' ×'+multiplier;
+        var radio=document.createElement('input');radio.type='radio';radio.name='kive-purpose';radio.value=String(multiplier);radio.setAttribute('data-text',text);radio.style.display='none';radio.checked=index===0;
+        var chip=document.createElement('span');chip.style.cssText='display:block;padding:8px 13px;border:1px solid '+(index===0?'#81354B':'#E8DDE1')+';border-radius:999px;background:'+(index===0?'#81354B':'#fff')+';color:'+(index===0?'#fff':'#685A60')+';font-size:11px;font-weight:'+(index===0?'800':'700')+';';chip.textContent=text;
+        label.appendChild(radio);label.appendChild(chip);label.addEventListener('click',function(e){e.preventDefault();choices.querySelectorAll('input').forEach(function(r){var on=r===radio;r.checked=on;var sp=r.parentElement.querySelector('span');sp.style.background=on?'#81354B':'#fff';sp.style.borderColor=on?'#81354B':'#E8DDE1';sp.style.color=on?'#fff':'#685A60';sp.style.fontWeight=on?'800':'700';});var formRadios=root.querySelectorAll('input[name="form-purpose"]');if(formRadios[index]){formRadios.forEach(function(fr,j){fr.checked=j===index;var fs=fr.parentElement.querySelector('span');if(fs){fs.style.borderColor=j===index?'#81354B':'#E8DDE1';fs.style.color=j===index?'#81354B':'#675960';fs.style.fontWeight=j===index?'800':'700';}});}updateEstimate();});choices.appendChild(label);
+      });
+      pg.appendChild(choices);host.appendChild(pg);
+    }else if(purposeClone){host.appendChild(purposeClone);}
+    host.querySelectorAll('input[name="kive-base"],.kive-extra').forEach(function(input){input.addEventListener('change',updateEstimate);});
+    updateEstimate();
+  }
   function render(data){
     var categories=(data.portfolioCategories&&data.portfolioCategories.length?data.portfolioCategories:defaultCategories);
     // Rebuild category tabs from saved data instead of reusing static tabs; this prevents duplicates.
@@ -2821,6 +2924,8 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       setPortfolioRatio(img,portfolioRatio(cat));
       panel.appendChild(img);
     });
+    renderNotices(data);
+    renderPrices(data);
     sizeLogo();
   }
   function load(){
@@ -4908,10 +5013,6 @@ html, body, #stage {
 }
 #stage { width:100%!important; }
 </style>
-</body>
-
-
-</html>
 
 <!-- KIVE definitive fix: compact calendar legend + remove quote separators -->
 <style id="kive-definitive-legend-quote-fix-20261207">
@@ -6223,3 +6324,5 @@ html,body{overscroll-behavior-y:auto}
 #kive-image-viewer{touch-action:pan-x pan-y}
 #kive-image-viewer.open{display:flex!important}
 </style>
+</body>
+</html>
