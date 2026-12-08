@@ -1949,7 +1949,7 @@ body.owner #stage{padding-bottom:140px}
 <span class="kive-price-number" style="flex-shrink:0; color:#81354B; font-size:12px; font-weight:800;">40,000원</span>
 </label>
 <div class="kive-price-note" style="margin:-5px 0 8px 0; padding:0 0 9px 30px; border-bottom:1px solid #F0EAEC; color:#9B8C92; text-align:left; width:100%; box-sizing:border-box; font-size:10px; line-height:1.5;">기본 4장 제공(RT 공개용 + 최종 포스터)</div>
-<label class="kive-price-row" style="display:flex; align-items:center; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #F0EAEC;">
+<label class="kive-price-row" style="display:flex; align-items:center; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:0;">
 <span class="kive-price-label" style="display:flex; align-items:center; gap:9px; color:#40363A; font-size:12px;"><input name="kive-base" onchange="window.kiveUpdateEstimate()" style="accent-color:#81354B;" type="checkbox" value="40000"/>기본 스케줄표 [PSD 제공]</span>
 <span class="kive-price-number" style="flex-shrink:0; color:#81354B; font-size:12px; font-weight:800;">40,000원</span>
 </label>
@@ -1958,7 +1958,7 @@ body.owner #stage{padding-bottom:140px}
 <span class="kive-price-number" style="flex-shrink:0; color:#81354B; font-size:12px; font-weight:800;">50,000원</span>
 </label>
 <div class="kive-price-note" style="margin:-5px 0 8px 0; padding:0 0 9px 30px; border-bottom:1px solid #F0EAEC; color:#9B8C92; text-align:left; width:100%; box-sizing:border-box; font-size:10px; line-height:1.5;">최대 10장</div>
-<label class="kive-price-row" style="display:flex; align-items:center; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #F0EAEC;">
+<label class="kive-price-row" style="display:flex; align-items:center; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:0;">
 <span class="kive-price-label" style="display:flex; align-items:center; gap:9px; color:#40363A; font-size:12px;"><input name="kive-base" onchange="window.kiveUpdateEstimate()" style="accent-color:#81354B;" type="checkbox" value="25000"/>다시보기 썸네일 [PSD 제공]</span>
 <span class="kive-price-number" style="flex-shrink:0; color:#81354B; font-size:12px; font-weight:800;">25,000원</span>
 </label>
@@ -2661,7 +2661,7 @@ if(/[?&]h(=|&|$)/.test(location.search)){
       var name=itemName(item),amount=moneyValue(pick(item,['price','amount','cost','value'],'0'));
       var note=itemDescription(item);
       var label=document.createElement('label');label.className='kive-price-row'+(note?' has-note':'');
-      label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:'+(note?'0;padding-bottom:5px':'1px solid #F0EAEC')+';';
+      label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:'+((note||(type==='base'&&/스케줄표|다시보기\s*썸네일/.test(name)))?'0;padding-bottom:5px':'1px solid #F0EAEC')+';';
       var left=document.createElement('span');left.className='kive-price-label';left.style.cssText='display:flex;align-items:center;gap:9px;color:#40363A;font-size:12px;';
       var input=document.createElement('input');input.type='checkbox';input.style.accentColor='#81354B';input.value=String(amount);
       if(type==='base'){input.name='kive-base';input.addEventListener('change',updateEstimate);}
