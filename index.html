@@ -3081,76 +3081,63 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'));});
 })();
 
-/* iframe 높이 자동 맞춤: 콘텐츠가 열리고 닫히거나 동적으로 바뀔 때마다 부모(아트머그)에 실제 높이를 전달 */
+/* iframe 높이 자동 맞춤: 콘텐츠 자체 높이만 측정해 부모(아트머그)에 전달 */
 (function(){
   if(window.parent===window)return;
   var stage=document.getElementById('stage');
   if(!stage)return;
-  var last=-1, raf=0, burstPending=false;
 
-  function getHeight(){
-    var d=document.documentElement, b=document.body;
+  /* iframe 문서 안에 별도 스크롤이 생기지 않도록 하고, 스크롤은 부모 페이지가 담당 */
+  document.documentElement.style.setProperty('overflow','hidden','important');
+  document.body.style.setProperty('overflow','hidden','important');
+  document.documentElement.style.setProperty('height','auto','important');
+  document.body.style.setProperty('height','auto','important');
+
+  var lastHeight=-1, raf=0, timers=[];
+  function measure(){
     var rect=stage.getBoundingClientRect();
-    var stageBottom=Math.ceil(rect.bottom + (window.pageYOffset || d.scrollTop || b.scrollTop || 0));
-    return Math.ceil(Math.max(
-      stage.scrollHeight||0,
-      stage.offsetHeight||0,
-      stageBottom||0,
-      d.scrollHeight||0,
-      b.scrollHeight||0
-    ));
+    var top=rect.top+(window.pageYOffset||0);
+    var h=Math.max(stage.scrollHeight||0,stage.offsetHeight||0,rect.height||0);
+    return Math.max(100,Math.ceil(top+h+12));
   }
-
   function sendNow(){
     raf=0;
-    var h=Math.max(100,getHeight());
-    if(h===last)return;
-    last=h;
+    var h=measure();
+    if(Math.abs(h-lastHeight)<2)return;
+    lastHeight=h;
     try{window.parent.postMessage({type:'kive-height',height:h},'*');}catch(e){}
   }
-
   function send(){
     if(raf)cancelAnimationFrame(raf);
     raf=requestAnimationFrame(sendNow);
   }
-
-  /* 공지사항 펼침 애니메이션처럼 높이가 연속해서 변하는 동안에도
-     중간/최종 높이를 부모에 전달해 iframe 내부 스크롤이 남지 않게 한다. */
-  function sendAfterLayout(){
+  function sendBurst(){
     send();
-    if(burstPending)return;
-    burstPending=true;
-    [80,180,320,520,850,1200].forEach(function(ms,index){
-      setTimeout(function(){
-        send();
-        if(index===5)burstPending=false;
-      },ms);
+    [60,140,260,420,700,1000,1500].forEach(function(ms){
+      timers.push(setTimeout(send,ms));
     });
   }
 
   if(window.ResizeObserver){
     var ro=new ResizeObserver(send);
     ro.observe(stage);
-    ro.observe(document.body);
-    ro.observe(document.documentElement);
   }
-
-  /* DOM 내용/열림 상태/애니메이션 인라인 높이 변경 감지 */
   if(window.MutationObserver){
-    var mo=new MutationObserver(function(){sendAfterLayout();});
-    mo.observe(stage,{subtree:true,childList:true,attributes:true,attributeFilter:['open','style','class','hidden']});
+    var mo=new MutationObserver(sendBurst);
+    mo.observe(stage,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['open','style','class','hidden','src']});
   }
+  stage.addEventListener('toggle',sendBurst,true);
+  stage.addEventListener('transitionend',sendBurst,true);
+  stage.addEventListener('animationend',sendBurst,true);
+  stage.addEventListener('load',sendBurst,true);
+  window.addEventListener('load',sendBurst,{once:true});
+  window.addEventListener('resize',sendBurst,{passive:true});
+  window.addEventListener('orientationchange',sendBurst,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sendBurst);
 
-  stage.addEventListener('toggle',sendAfterLayout,true);
-  stage.addEventListener('transitionend',sendAfterLayout,true);
-  stage.addEventListener('animationend',sendAfterLayout,true);
-  stage.addEventListener('load',send,true);
-  window.addEventListener('load',sendAfterLayout,{once:true});
-  window.addEventListener('resize',sendAfterLayout,{passive:true});
-  window.addEventListener('orientationchange',sendAfterLayout,{passive:true});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sendAfterLayout);
-  document.addEventListener('DOMContentLoaded',sendAfterLayout,{once:true});
-  sendAfterLayout();
+  /* 브라우저별 details/모바일 애니메이션의 ResizeObserver 누락을 보완 */
+  setInterval(send,350);
+  sendBurst();
 })();
 </script>
 
@@ -3779,12 +3766,14 @@ if(/[?&]h(=|&|$)/.test(location.search)){
 
   /* PC와 모바일 모두 현재 ArtMug 콘텐츠 창(iframe)의 화면을 덮는 고정 뷰어 */
   document.addEventListener('click',function(e){
-    var img=e.target&&e.target.closest&&e.target.closest('#stage .kive-portfolio-panel img.kive-portfolio-img');
+    var target=e.target;
+    var img=target&&target.closest&&target.closest('#stage img.kive-portfolio-img');
     if(img&&!document.body.classList.contains('editing')){
       e.preventDefault();
+      e.stopPropagation();
       openViewer(img);
     }
-  });
+  },true);
 
   /* 저장 메뉴/이미지 드래그/길게 누르기에서 흔히 쓰이는 기본 동작 차단 */
   document.addEventListener('contextmenu',function(e){
@@ -3913,10 +3902,9 @@ if(/[?&]h(=|&|$)/.test(location.search)){
   line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
 }
 
-/* 모바일은 확대 모달 없이 포트폴리오 이미지를 현재 페이지 안에서 바로 확인 */
+/* 모바일에서도 포트폴리오 이미지는 확대 가능 */
 @media(max-width:768px){
-  #stage .kive-portfolio-panel img.kive-portfolio-img{cursor:default!important}
-  #kive-image-viewer{display:none!important}
+  #stage .kive-portfolio-panel img.kive-portfolio-img{cursor:zoom-in!important}
 }
 
 /* 모바일 달력: 한 주 행 높이를 동일하게 고정해 첫째·둘째 줄 간격이 벌어지지 않도록 */
@@ -6383,5 +6371,63 @@ html,body{overscroll-behavior-y:auto}
   box-shadow:none!important;
 }
 </style>
+
+<style id="kive-psd-note-divider-final-fix-20261208">
+/* 기본 작업 중 스케줄표/다시보기 썸네일의 PSD 설명 바로 위·아래에 겹쳐 보이는 선만 제거 */
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target,
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target{
+  border-top:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  background-image:none!important;
+}
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target::before,
+#stage .kive-price-options .kive-price-row.kive-psd-divider-target::after,
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target::before,
+#stage .kive-price-options .kive-price-note.kive-psd-divider-target::after{
+  content:none!important;display:none!important;border:0!important;box-shadow:none!important;
+}
+</style>
+<script id="kive-psd-note-divider-runtime-fix-20261208">
+(function(){
+  var root=document.getElementById('stage');
+  if(!root)return;
+  function clean(){
+    root.querySelectorAll('.kive-price-options .kive-price-row').forEach(function(row){
+      var label=row.querySelector('.kive-price-label');
+      var text=label?(label.textContent||'').replace(/\s+/g,' ').trim():'';
+      var isTarget=/스케줄표|다시보기\s*썸네일/.test(text);
+      if(!isTarget)return;
+      row.classList.add('kive-psd-divider-target');
+      row.style.setProperty('border-top','0','important');
+      row.style.setProperty('border-bottom','0','important');
+      row.style.setProperty('box-shadow','none','important');
+      var next=row.nextElementSibling;
+      if(next&&next.classList.contains('kive-price-note')){
+        var noteText=(next.textContent||'').replace(/\s+/g,' ').trim();
+        if(/PSD|기본\s*제공/.test(noteText)){
+          next.classList.add('kive-psd-divider-target');
+          next.style.setProperty('border-top','0','important');
+          next.style.setProperty('border-bottom','0','important');
+          next.style.setProperty('box-shadow','none','important');
+        }
+      }
+    });
+  }
+  clean();
+  if(window.MutationObserver){
+    var pending=false;
+    var observer=new MutationObserver(function(){
+      if(pending)return;
+      pending=true;
+      requestAnimationFrame(function(){pending=false;clean();});
+    });
+    observer.observe(root,{subtree:true,childList:true,characterData:true});
+  }
+  document.addEventListener('change',clean,true);
+})();
+</script>
+
 </body>
 </html>
