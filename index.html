@@ -3608,9 +3608,19 @@ if(/[?&]h(=|&|$)/.test(location.search)){
     var imageUrl=img.currentSrc||img.src;
     var imageAlt=img.alt||'포트폴리오 이미지';
 
-    /* ArtMug iframe 내부에서 직접 뷰어를 열어 부모 페이지의
-       미처리 postMessage 때문에 이미지가 멈추는 문제를 방지 */
+    /* ArtMug에 삽입된 iframe이면 부모(ArtMug 화면)에 전체 화면 뷰어를 요청 */
+    if(window.parent && window.parent !== window){
+      try{
+        window.parent.postMessage({
+          type:'kive-open-image',
+          src:imageUrl,
+          alt:imageAlt
+        },'*');
+        return;
+      }catch(err){}
+    }
 
+    /* 단독 주소로 열었을 때만 페이지 내부 뷰어 사용 */
     lastFocus=document.activeElement;
     previousOverflow=document.body.style.overflow;
     big.src=imageUrl;
@@ -6206,4 +6216,10 @@ html, body, #stage {
 }
 #kive-image-viewer button{z-index:1!important;touch-action:manipulation!important}
 html,body{overscroll-behavior-y:auto}
+</style>
+
+<style id="kive-parent-viewer-bridge-20261208">
+/* ArtMug 부모 페이지에 전체 화면 확대를 위임하므로 iframe 내부 확대창은 기본적으로 숨김 */
+#kive-image-viewer{touch-action:pan-x pan-y}
+#kive-image-viewer.open{display:flex!important}
 </style>
